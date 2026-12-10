@@ -55,7 +55,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test:db": "bash supabase/tests/run.sh",
-    "test:unit": "node --test 'src/**/*.test.ts' 'supabase/functions/**/*.test.ts'"
+    "test:unit": "node --test 'src/**/*.test.ts' 'supabase/functions/**/*.test.ts'",
+    "deploy:web": "expo export --platform web --clear && npx -y eas-cli@latest deploy --prod"
   },
   "private": true
 }
