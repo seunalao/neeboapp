@@ -67,9 +67,15 @@ Follow **README → 4. Turn on push notifications**, "Server side". The "App sid
 
 ## 2. Connect the app to Expo
 
+Install the Expo command-line tool once (if the download keeps dropping, run `npm config set fetch-retries 5` first):
+
 ```bash
-npx eas-cli@latest login
-npx eas-cli@latest init      # links the app to your Expo account and adds its project ID to app.json
+npm install -g eas-cli
+```
+
+```bash
+eas login
+eas init      # links the app to your Expo account and adds its project ID to app.json
 ```
 
 Commit the change to `app.json` so later builds use the same project.
@@ -78,8 +84,8 @@ Give the builds your Supabase details from **Supabase → Project Settings → A
 
 ```bash
 for ENV in preview production; do
-  npx eas-cli@latest env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_URL      --value https://<project-ref>.supabase.co --visibility plaintext
-  npx eas-cli@latest env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <anon key>                         --visibility plaintext
+  eas env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_URL      --value https://<project-ref>.supabase.co --visibility plaintext
+  eas env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value <anon key>                         --visibility plaintext
 done
 ```
 
@@ -92,7 +98,7 @@ done
 ### First build
 
 ```bash
-npx eas-cli@latest build --platform ios --profile production --auto-submit
+eas build --platform ios --profile production --auto-submit
 ```
 
 - It asks you to sign in to your Apple account. Say **yes** when it offers to create certificates, the provisioning profile and the push key.
@@ -127,7 +133,7 @@ Each TestFlight build works for 90 days, so make a fresh build before then.
 ## 4. Android: an install link
 
 ```bash
-npx eas-cli@latest build --platform android --profile preview
+eas build --platform android --profile preview
 ```
 
 When it finishes (about 15 minutes), EAS gives you a link and a QR code to the app file (APK).
