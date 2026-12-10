@@ -87,6 +87,8 @@ export default function Home() {
               />
             </View>
 
+            <Button title="Find a trusted pro nearby" icon="construct-outline" variant="quiet" onPress={() => router.push('/pros')} />
+
             <NeeboHourCard upcoming={upcoming} onShowFreeStuff={() => setKind('give')} />
 
             <View style={styles.filters}>

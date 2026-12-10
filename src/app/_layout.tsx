@@ -83,6 +83,9 @@ function RootNavigator() {
         <Stack.Screen name="talk/[id]" options={{ title: 'Block chat' }} />
         <Stack.Screen name="new-poll" options={{ presentation: 'modal', title: 'New poll' }} />
         <Stack.Screen name="new-plan" options={{ presentation: 'modal', title: 'New plan' }} />
+        <Stack.Screen name="pros" options={{ title: 'Find a pro' }} />
+        <Stack.Screen name="pro/[id]" options={{ title: '' }} />
+        <Stack.Screen name="pro-edit" options={{ title: 'Your pro profile' }} />
       </Stack.Protected>
     </Stack>
   );

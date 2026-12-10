@@ -11,17 +11,9 @@ import { fetchMyNeebos, useMyBlocks, type Neebo } from '@/lib/my-blocks';
 import { dropLabel, neeboHourState } from '@/lib/neebo-time';
 import { ASK_CATEGORIES, GIVE_CATEGORIES, TRADES } from '@/lib/options';
 import { friendlyError, supabase } from '@/lib/supabase';
+import { uploadPhoto } from '@/lib/upload';
 import type { Audience, PostKind } from '@/lib/types';
 import { colors, radius, space } from '@/theme';
-
-async function uploadPhoto(userId: string, uri: string, mimeType?: string | null): Promise<string> {
-  const ext = mimeType?.split('/')[1] ?? 'jpg';
-  const path = `${userId}/${Date.now()}.${ext}`;
-  const body = await (await fetch(uri)).arrayBuffer();
-  const { error } = await supabase.storage.from('post-photos').upload(path, body, { contentType: mimeType ?? 'image/jpeg' });
-  if (error) throw error;
-  return supabase.storage.from('post-photos').getPublicUrl(path).data.publicUrl;
-}
 
 export default function Compose() {
   const params = useLocalSearchParams<{ kind?: PostKind; blockId?: string; to?: string }>();

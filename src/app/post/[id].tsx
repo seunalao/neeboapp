@@ -3,6 +3,7 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
+import { ProBadge, RatePro } from '@/components/pro';
 import { Button, Card, Empty, Field, Loading, SafetyNote, Screen, T, Tag } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
 import { describeDistance, distanceKm, timeAgo } from '@/lib/location';
@@ -34,6 +35,8 @@ type PostDetail = {
   block: { id: string; name: string } | null;
 };
 
+type ProSummary = { user_id: string; trade: string; rating_avg: number | null; rating_count: number };
+
 function confirm(title: string, message: string, onYes: () => void) {
   if (Platform.OS === 'web') {
     if (window.confirm(`${title}\n\n${message}`)) onYes();
@@ -48,6 +51,7 @@ export default function PostScreen() {
   const { profile } = useAuth();
   const [post, setPost] = useState<PostDetail | null>(null);
   const [responses, setResponses] = useState<Response[]>([]);
+  const [pros, setPros] = useState<Record<string, ProSummary>>({});
   const [missing, setMissing] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -70,7 +74,15 @@ export default function PostScreen() {
       .select('*, responder:profiles!responses_responder_id_fkey(display_name, area_name)')
       .eq('post_id', id)
       .order('created_at');
-    setResponses((rs as unknown as Response[]) ?? []);
+    const list = (rs as unknown as Response[]) ?? [];
+    setResponses(list);
+    if (list.length) {
+      const { data: ps } = await supabase
+        .from('pro_profiles')
+        .select('user_id, trade, rating_avg, rating_count')
+        .in('user_id', list.map((r) => r.responder_id));
+      setPros(Object.fromEntries(((ps as ProSummary[] | null) ?? []).map((p) => [p.user_id, p])));
+    }
     // Seeing the post clears its alerts (chat messages are cleared in the chat).
     await supabase
       .from('notifications')
@@ -157,6 +169,7 @@ export default function PostScreen() {
                 <T variant="heading">{r.responder?.display_name ?? 'A neebo'}</T>
                 {r.status === 'chosen' ? <Tag icon="checkmark" label="Chosen" tone="navy" /> : null}
               </View>
+              {pros[r.responder_id] ? <ProBadge userId={r.responder_id} pro={pros[r.responder_id]} /> : null}
               {r.message ? <T style={{ color: colors.textMuted }}>{r.message}</T> : null}
               <T variant="label">{[r.responder?.area_name, timeAgo(r.created_at)].filter(Boolean).join(' · ')}</T>
               <View style={styles.row}>
@@ -169,6 +182,11 @@ export default function PostScreen() {
               </View>
             </Card>
           ))}
+          {post.kind === 'ask'
+            ? responses
+                .filter((r) => r.status === 'chosen' && pros[r.responder_id])
+                .map((r) => <RatePro key={r.id} responseId={r.id} name={r.responder?.display_name ?? 'your pro'} />)
+            : null}
           {post.status !== 'closed' ? <Button title="Close post" variant="quiet" onPress={close} /> : null}
         </View>
       ) : myResponse ? (

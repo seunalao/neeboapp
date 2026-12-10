@@ -57,7 +57,7 @@ export default function Chats() {
         .filter((m) => m.conversations)
         .map((m) => ({
           id: m.conversation_id,
-          title: m.conversations!.post?.title ?? 'Chat',
+          title: m.conversations!.post?.title ?? 'Direct message',
           otherName: nameFor.get(m.conversation_id) ?? 'A neebo',
           lastMessage: lastFor.get(m.conversation_id) ?? null,
           lastAt: m.conversations!.last_message_at,

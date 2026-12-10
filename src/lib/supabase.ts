@@ -41,6 +41,12 @@ export function friendlyError(error: unknown): string {
     invalid_option: 'That option isn’t in the poll.',
     poll_not_found: 'This poll isn’t available any more.',
     plan_not_found: 'This plan isn’t available any more.',
+    not_your_job: 'You can only rate pros you chose on your own asks.',
+    job_not_done: 'You can rate a pro once you’ve chosen them for the job.',
+    not_a_pro: 'This neebo doesn’t have a pro profile.',
+    invalid_rating: 'Pick between 1 and 5 stars.',
+    cannot_start_chat: 'You can message pros, or neebos who share a Block with you.',
+    cannot_chat_with_self: 'That’s you.',
   };
   for (const [code, text] of Object.entries(known)) {
     if (message.includes(code)) return text;

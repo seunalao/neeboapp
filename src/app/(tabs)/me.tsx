@@ -19,6 +19,7 @@ export default function Me() {
   const userId = useUserId();
   const [stats, setStats] = useState({ asks: 0, gives: 0, helped: 0 });
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
+  const [isPro, setIsPro] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -30,6 +31,8 @@ export default function Me() {
           .order('created_at', { ascending: false })
           .limit(10);
         setLedger((data as LedgerRow[]) ?? []);
+        const { count: proCount } = await supabase.from('pro_profiles').select('user_id', { count: 'exact', head: true }).eq('user_id', userId);
+        setIsPro((proCount ?? 0) > 0);
         const [asks, gives, helped] = await Promise.all([
           supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId).eq('kind', 'ask'),
           supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId).eq('kind', 'give'),
@@ -108,6 +111,15 @@ export default function Me() {
       ) : null}
 
       <Button title="Edit profile" icon="create-outline" variant="secondary" onPress={() => router.push('/edit-profile')} />
+      {isPro ? (
+        <Button title="View my pro page" icon="construct-outline" variant="secondary" onPress={() => router.push({ pathname: '/pro/[id]', params: { id: userId } })} />
+      ) : (
+        <Card>
+          <T variant="heading">Do you offer a service?</T>
+          <T style={{ color: colors.textMuted }}>Artisans, technicians and professionals can set up a pro profile so neighbours can find, message and rate them.</T>
+          <Button title="Set up a pro profile" icon="construct-outline" variant="secondary" onPress={() => router.push('/pro-edit')} />
+        </Card>
+      )}
 
       <Card tone="sage">
         <T variant="heading">Neebo house rules</T>
