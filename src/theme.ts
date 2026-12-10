@@ -36,6 +36,9 @@ export const fonts = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
+/** Side margin of every screen, and the gap between its sections. */
+export const layout = { gutter: 20, section: 20 } as const;
+
 // Consistent rounded cards and controls; avoid excessive pill shapes.
 export const radius = { sm: 8, md: 12, lg: 16 } as const;
 

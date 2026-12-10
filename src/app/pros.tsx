@@ -8,7 +8,7 @@ import { ChipGroup, Empty, SafetyNote, T } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { TRADES } from '@/lib/options';
 import { supabase } from '@/lib/supabase';
-import { colors, space } from '@/theme';
+import { colors, layout, space } from '@/theme';
 
 const TRADE_OPTIONS = TRADES.filter((t) => t !== 'Other');
 
@@ -62,5 +62,5 @@ export default function Pros() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: space.lg, gap: space.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  list: { paddingHorizontal: layout.gutter, paddingTop: space.lg, paddingBottom: space.xxl * 2, gap: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
 });

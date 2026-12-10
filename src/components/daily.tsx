@@ -88,5 +88,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  card: { borderRadius: radius.lg, padding: space.lg, gap: space.sm },
+  card: { borderRadius: radius.lg, padding: space.lg + 4, gap: space.sm },
 });

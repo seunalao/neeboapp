@@ -14,7 +14,7 @@ import { useNotificationCounts } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import type { PostKind } from '@/lib/types';
 import { useFeed } from '@/lib/use-feed';
-import { colors, fonts, space } from '@/theme';
+import { colors, fonts, layout, space } from '@/theme';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -49,10 +49,15 @@ export default function Home() {
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.teal} />}
         ListHeaderComponent={
-          <View style={{ gap: space.lg }}>
+          <View style={{ gap: space.xl, paddingBottom: space.xs }}>
             <View style={styles.header}>
-              <View style={{ gap: space.xs, flex: 1 }}>
-                <T variant="label">{profile?.area_name ?? 'Your area'}</T>
+              <View style={{ gap: space.sm, flex: 1 }}>
+                <View style={styles.area}>
+                  <Ionicons name="location-outline" size={15} color={colors.tealText} />
+                  <T variant="label" style={{ color: colors.tealText }}>
+                    {profile?.area_name ?? 'Your area'}
+                  </T>
+                </View>
                 <T variant="title">
                   {greeting()}, {profile?.display_name ?? 'neebo'}!
                 </T>
@@ -119,7 +124,8 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: space.lg, gap: space.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  list: { paddingHorizontal: layout.gutter, paddingTop: space.xl, paddingBottom: space.xxl * 2, gap: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  area: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   actions: { flexDirection: 'row', gap: space.md },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
   bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },

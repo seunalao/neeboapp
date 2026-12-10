@@ -56,7 +56,7 @@ export default function Blocks() {
 
       <View style={styles.row}>
         <Button title="Start a Block" icon="add" style={{ flex: 1 }} onPress={() => router.push('/block/new')} />
-        <Button title="Join with code" icon="key-outline" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/block/join')} />
+        <Button title="Have a code?" icon="key-outline" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/block/join')} />
       </View>
       {error ? <T style={{ color: colors.danger }}>{error}</T> : null}
 

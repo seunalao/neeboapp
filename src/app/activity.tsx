@@ -8,7 +8,7 @@ import { useUserId } from '@/lib/auth';
 import { timeAgo } from '@/lib/location';
 import { markRead, useNotificationCounts } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
-import { colors, space } from '@/theme';
+import { colors, layout, space } from '@/theme';
 
 type Item = {
   id: string;
@@ -129,6 +129,6 @@ export default function Activity() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: space.lg, gap: space.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  list: { paddingHorizontal: layout.gutter, paddingTop: space.lg, paddingBottom: space.xxl * 2, gap: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   row: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
 });
