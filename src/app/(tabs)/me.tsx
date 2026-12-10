@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { APRICOT_TINT } from '@/components/daily';
 
 import { Button, Card, Screen, T, Tag } from '@/components/ui';
+import { BUILD_LABEL } from '@/lib/build';
 import { useAuth, useUserId } from '@/lib/auth';
 import { BADGE_GOALS, BADGES, useTrustBadges } from '@/lib/badges';
 import { timeAgo } from '@/lib/location';
@@ -161,6 +162,9 @@ export default function Me() {
       {isStaff ? <Button title="Neebo team tools" icon="shield-checkmark-outline" variant="secondary" onPress={() => router.push('/staff')} /> : null}
 
       <Button title="Sign out" variant="quiet" onPress={signOut} />
+      <T variant="label" style={{ textAlign: 'center' }}>
+        Neebo {BUILD_LABEL}
+      </T>
     </Screen>
   );
 }
