@@ -1,0 +1,26 @@
+# Local development config for `npx supabase start`. Only the settings Neebo needs are listed;
+# everything else uses Supabase CLI defaults.
+project_id = "neebo"
+
+[auth]
+site_url = "neebo://"
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+template = "Your Neebo code is {{ .Code }}"
+
+# Test numbers that sign in with a fixed code and never send a real SMS.
+# Use 0800 000 0001 / 123456 etc. in the app while developing.
+[auth.sms.test_otp]
+2348000000001 = "123456"
+2348000000002 = "123456"
+2348000000003 = "123456"
+
+# A provider must be enabled for phone sign-in. Locally the test numbers above never reach it.
+# In production, set real credentials (Twilio Verify, MessageBird, Vonage or Textlocal) in the dashboard.
+[auth.sms.twilio]
+enabled = true
+account_sid = "local-dev-placeholder"
+message_service_sid = "local-dev-placeholder"
+auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"

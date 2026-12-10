@@ -1,0 +1,82 @@
+import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold } from '@expo-google-fonts/dm-sans';
+import { Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, useFonts } from '@expo-google-fonts/manrope';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+
+import { Loading } from '@/components/ui';
+import { AuthProvider, useAuth } from '@/lib/auth';
+import { colors, fonts } from '@/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+const theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.teal, text: colors.navy, card: colors.background },
+};
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+  });
+
+  return (
+    <ThemeProvider value={theme}>
+      <StatusBar style="dark" />
+      <AuthProvider>{fontsLoaded ? <RootNavigator /> : null}</AuthProvider>
+    </ThemeProvider>
+  );
+}
+
+function RootNavigator() {
+  const { session, profile, loading } = useAuth();
+  const ready = !loading && (!session || profile !== null);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return <Loading />;
+
+  const signedIn = Boolean(session);
+  const onboarded = Boolean(profile?.onboarded);
+
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.navy,
+        headerTitleStyle: { fontFamily: fonts.heading },
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
+        contentStyle: { backgroundColor: colors.background },
+      }}>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        <Stack.Screen name="verify" options={{ title: 'Enter your code' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={signedIn && !onboarded}>
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={signedIn && onboarded}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="compose" options={{ presentation: 'modal', title: 'New post' }} />
+        <Stack.Screen name="post/[id]" options={{ title: '' }} />
+        <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
+        <Stack.Screen name="block/[id]" options={{ title: '' }} />
+        <Stack.Screen name="block/new" options={{ presentation: 'modal', title: 'Start a Block' }} />
+        <Stack.Screen name="block/join" options={{ presentation: 'modal', title: 'Join a Block' }} />
+        <Stack.Screen name="report" options={{ presentation: 'modal', title: 'Report' }} />
+        <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
