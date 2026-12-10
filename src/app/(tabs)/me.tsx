@@ -7,10 +7,11 @@ import { APRICOT_TINT } from '@/components/daily';
 
 import { Button, Card, Screen, T, Tag } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
+import { BADGE_GOALS, BADGES, useTrustBadges } from '@/lib/badges';
 import { timeAgo } from '@/lib/location';
 import { streakStatus } from '@/lib/neebo-time';
 import { supabase } from '@/lib/supabase';
-import { colors, radius, space } from '@/theme';
+import { colors, fonts, radius, space } from '@/theme';
 
 type LedgerRow = { id: string; amount: number; note: string | null; created_at: string };
 
@@ -21,6 +22,7 @@ export default function Me() {
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
   const [isPro, setIsPro] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
+  const myBadges = useTrustBadges([userId])[userId] ?? [];
 
   useFocusEffect(
     useCallback(() => {
@@ -74,6 +76,23 @@ export default function Me() {
       {streak.days > 0 ? (
         <Button title="Share my streak" icon="share-social-outline" variant="secondary" onPress={() => router.push({ pathname: '/share', params: { type: 'streak' } })} />
       ) : null}
+
+      <Card>
+        <T variant="heading">Your trust badges</T>
+        <T variant="label">Neighbours see these on your posts and responses. They come from what you do, so nobody can set them.</T>
+        {BADGE_GOALS.map((key) => {
+          const earned = myBadges.includes(key);
+          return (
+            <View key={key} style={styles.badgeRow}>
+              <Ionicons name={earned ? BADGES[key].icon : 'ellipse-outline'} size={20} color={colors.navy} />
+              <View style={{ flex: 1 }}>
+                <T style={{ fontFamily: fonts.label }}>{BADGES[key].label}</T>
+                <T variant="label">{earned ? 'Earned' : key === 'id_checked' ? 'Coming soon: an ID check with the Neebo team.' : BADGES[key].how}</T>
+              </View>
+            </View>
+          );
+        })}
+      </Card>
 
       <Card>
         <T variant="heading">How to earn points</T>
@@ -157,6 +176,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 const styles = StyleSheet.create({
+  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 4 },
   stats: { flexDirection: 'row', gap: space.sm },
   highlight: { flex: 1, alignItems: 'center', gap: 2, padding: space.lg, borderRadius: radius.lg },
   ledgerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs },

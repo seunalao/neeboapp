@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NeeboHourCard, StreakRow } from '@/components/daily';
 import { OnHoldNotice } from '@/components/on-hold';
+import { ActiveTripBanner } from '@/components/trip-banner';
 import { PostCard } from '@/components/post-card';
 import { Button, Chip, Empty, T } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -73,6 +74,7 @@ export default function Home() {
             </View>
 
             <OnHoldNotice />
+            <ActiveTripBanner />
 
             <View style={styles.actions}>
               <Button

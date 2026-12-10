@@ -3,9 +3,11 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
+import { TrustBadges } from '@/components/badges';
 import { ProBadge, RatePro } from '@/components/pro';
 import { Button, Card, Empty, Field, Loading, SafetyNote, Screen, T, Tag } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
+import { useTrustBadges } from '@/lib/badges';
 import { describeDistance, distanceKm, timeAgo } from '@/lib/location';
 import { isPendingDrop } from '@/lib/neebo-time';
 import { useNotificationCounts } from '@/lib/notifications';
@@ -101,6 +103,8 @@ export default function PostScreen() {
     }, [load]),
   );
 
+  const badges = useTrustBadges([post?.author_id, ...responses.map((r) => r.responder_id)]);
+
   if (missing) return <Empty icon="eye-off-outline" title="Not available" body="This post was removed or isn't shared with you." />;
   if (!post) return <Loading />;
 
@@ -166,6 +170,7 @@ export default function PostScreen() {
       ) : null}
       <T variant="title">{post.title}</T>
       <T variant="label">{[mine ? 'You' : (post.author?.display_name ?? 'A neebo'), where, timeAgo(post.created_at)].filter(Boolean).join(' · ')}</T>
+      {!mine ? <TrustBadges badges={badges[post.author_id]} /> : null}
       {post.photo_url ? <Image source={post.photo_url} style={styles.photo} contentFit="cover" accessibilityLabel={post.title} /> : null}
       {post.body ? <T>{post.body}</T> : null}
 
@@ -182,6 +187,7 @@ export default function PostScreen() {
                 {r.status === 'chosen' ? <Tag icon="checkmark" label="Chosen" tone="navy" /> : null}
               </View>
               {pros[r.responder_id] ? <ProBadge userId={r.responder_id} pro={pros[r.responder_id]} /> : null}
+              <TrustBadges badges={badges[r.responder_id]} />
               {r.message ? <T style={{ color: colors.textMuted }}>{r.message}</T> : null}
               <T variant="label">{[r.responder?.area_name, timeAgo(r.created_at)].filter(Boolean).join(' · ')}</T>
               <View style={styles.row}>

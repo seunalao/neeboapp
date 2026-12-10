@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildMessages, EXPO_PUSH_URL, safeEqual, sendToExpo, type ExpoMessage, type Notification } from './expo.ts';
+import { buildMessages, channelFor, EXPO_PUSH_URL, safeEqual, sendToExpo, type ExpoMessage, type Notification } from './expo.ts';
 
 const n: Notification = {
   id: 'n1',
@@ -86,4 +86,10 @@ test('webhook secret comparison', () => {
   assert.equal(safeEqual('abc123', 'abc123'), true);
   assert.equal(safeEqual('abc123', 'abc124'), false);
   assert.equal(safeEqual('abc', 'abc123'), false);
+});
+
+test('trip check-ins use the safety channel', () => {
+  assert.equal(channelFor('trip'), 'safety');
+  assert.equal(channelFor('message'), 'messages');
+  assert.equal(channelFor('reward'), 'default');
 });

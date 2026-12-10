@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { TrustBadges } from '@/components/badges';
 import { SafetyNote, T } from '@/components/ui';
 import { useUserId } from '@/lib/auth';
+import { useTrustBadges } from '@/lib/badges';
 import { markRead as markNotificationsRead, useNotificationCounts } from '@/lib/notifications';
 import { setActiveConversation } from '@/lib/push';
 import { timeAgo } from '@/lib/location';
@@ -23,6 +25,7 @@ export default function Chat() {
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<FlatList<Message>>(null);
   const { refresh: refreshCounts } = useNotificationCounts();
+  const badges = useTrustBadges([other?.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -87,13 +90,22 @@ export default function Chat() {
           title: other?.name ?? 'Chat',
           headerRight: () =>
             other ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Report this person"
-                hitSlop={12}
-                onPress={() => router.push({ pathname: '/report', params: { userId: other.id, conversationId: id } })}>
-                <Ionicons name="flag-outline" size={22} color={colors.navy} />
-              </Pressable>
+              <View style={styles.headerActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Share my trip"
+                  hitSlop={12}
+                  onPress={() => router.push({ pathname: '/trip/new', params: { conversationId: id, name: other.name } })}>
+                  <Ionicons name="shield-checkmark-outline" size={22} color={colors.navy} />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Report this person"
+                  hitSlop={12}
+                  onPress={() => router.push({ pathname: '/report', params: { userId: other.id, conversationId: id } })}>
+                  <Ionicons name="flag-outline" size={22} color={colors.navy} />
+                </Pressable>
+              </View>
             ) : null,
         }}
       />
@@ -113,7 +125,8 @@ export default function Chat() {
                   </T>
                 </Pressable>
               ) : null}
-              <SafetyNote>Keep the chat here. Meet in a public place, share your plans with someone you trust, and never pay before you see it.</SafetyNote>
+              <SafetyNote>Keep the chat here. Meet in a public place, share your trip (shield button above) with someone you trust, and never pay before you see it.</SafetyNote>
+              {other ? <TrustBadges badges={badges[other.id]} /> : null}
             </View>
           }
           renderItem={({ item }) => {
@@ -160,6 +173,7 @@ export default function Chat() {
 }
 
 const styles = StyleSheet.create({
+  headerActions: { flexDirection: 'row', gap: space.lg },
   list: { padding: space.lg, gap: space.sm },
   bubble: { maxWidth: '80%', borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: space.sm, gap: 2 },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.primary },

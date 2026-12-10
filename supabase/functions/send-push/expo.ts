@@ -30,7 +30,9 @@ const MAX_PER_REQUEST = 100;
 
 // Android channels, which match the ones the app creates (src/lib/push.ts).
 export function channelFor(kind: string): string {
-  return kind === 'message' ? 'messages' : 'default';
+  if (kind === 'message') return 'messages';
+  if (kind === 'trip') return 'safety';
+  return 'default';
 }
 
 export function buildMessages(n: Notification, tokens: string[], badge?: number): ExpoMessage[] {

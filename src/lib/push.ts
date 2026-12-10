@@ -53,6 +53,12 @@ async function ensureAndroidChannels() {
     importance: AndroidImportance.HIGH,
     lightColor: '#168C7A',
   });
+  await Notifications.setNotificationChannelAsync('safety', {
+    name: 'Safety check-ins',
+    description: 'When a neebo you look out for hasn’t checked in after a trip',
+    importance: AndroidImportance.MAX,
+    lightColor: '#F2A66F',
+  });
 }
 
 /** Ask for permission (once) and save this device's push token to the signed-in account. */

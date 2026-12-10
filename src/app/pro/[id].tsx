@@ -4,9 +4,11 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { TrustBadges } from '@/components/badges';
 import { AssociationTag, Stars } from '@/components/pro';
 import { Button, Card, Empty, Loading, SafetyNote, Screen, T, Tag } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
+import { useTrustBadges } from '@/lib/badges';
 import { describeDistance, distanceKm, timeAgo } from '@/lib/location';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { colors, radius, space } from '@/theme';
@@ -44,6 +46,7 @@ export default function ProProfile() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mine = id === userId;
+  const badges = useTrustBadges([id]);
 
   const load = useCallback(async () => {
     const [{ data }, { data: revs }] = await Promise.all([
@@ -108,6 +111,7 @@ export default function ProProfile() {
           {!pro.available ? <Tag icon="moon-outline" label="Not taking jobs right now" tone="apricot" /> : null}
           <AssociationTag name={pro.association} confirmed={pro.association_confirmed} />
         </View>
+        <TrustBadges badges={badges[pro.user_id]?.filter((b) => b !== 'association')} max={4} />
       </View>
 
       {mine ? (
