@@ -3,9 +3,9 @@ import { Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, useFonts } 
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-import { Loading } from '@/components/ui';
+import { Button, Loading, Screen, T } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { NotificationsProvider } from '@/lib/notifications';
 import { colors, fonts } from '@/theme';
@@ -38,14 +38,15 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { session, profile, loading } = useAuth();
-  const ready = !loading && (!session || profile !== null);
+  const { session, profile, loading, profileError } = useAuth();
+  const ready = !loading && (!session || profile !== null || profileError !== null);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
   if (!ready) return <Loading />;
+  if (session && !profile) return <CannotLoad message={profileError} />;
 
   const signedIn = Boolean(session);
   const onboarded = Boolean(profile?.onboarded);
@@ -96,5 +97,28 @@ function RootNavigator() {
         <Stack.Screen name="pay/return" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
+  );
+}
+
+/** Signed in, but the profile couldn't be loaded. Says why instead of spinning forever. */
+function CannotLoad({ message }: { message: string | null }) {
+  const { refreshProfile, signOut } = useAuth();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Screen>
+      <T variant="title">We couldn’t load your account</T>
+      <T style={{ color: colors.textMuted }}>Check your internet connection and try again.</T>
+      {message ? <T variant="label">Details: {message}</T> : null}
+      <Button
+        title="Try again"
+        loading={busy}
+        onPress={async () => {
+          setBusy(true);
+          await refreshProfile();
+          setBusy(false);
+        }}
+      />
+      <Button title="Sign out" variant="quiet" onPress={signOut} />
+    </Screen>
   );
 }
