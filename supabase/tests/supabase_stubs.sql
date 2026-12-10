@@ -2,6 +2,7 @@
 -- tested on a plain Postgres:  psql -f supabase_stubs.sql -f ../migrations/*.sql -f rls_test.sql
 do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
 do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
+do $$ begin create role service_role nologin; exception when duplicate_object then null; end $$;
 create schema auth;
 create table auth.users (id uuid primary key default gen_random_uuid(), phone text);
 create function auth.uid() returns uuid language sql stable as
@@ -15,6 +16,4 @@ create function storage.foldername(name text) returns text[] language sql immuta
   $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 alter table storage.objects enable row level security;
 create publication supabase_realtime;
-grant usage on schema public to anon, authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated;
-alter default privileges in schema public grant all on functions to anon, authenticated;
+-- Like a new hosted project: no default access to public. Migration 20261209000000_api_access grants it.
