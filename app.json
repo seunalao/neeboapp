@@ -62,7 +62,8 @@
           "color": "#168C7A",
           "defaultChannel": "default"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -236,6 +236,15 @@ export default function PostScreen() {
 
       {error ? <T style={{ color: colors.danger }}>{error}</T> : null}
 
+      {post.audience === 'nearby' && post.status === 'open' && !post.hidden_at && !isPendingDrop(post.visible_from) ? (
+        <Button
+          title={post.kind === 'ask' ? 'Share to find help faster' : 'Share to WhatsApp status'}
+          icon="share-social-outline"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/share', params: { type: 'post', id: post.id } })}
+        />
+      ) : null}
+
       <SafetyNote>Chat in the app, meet somewhere public, and never pay before you see it.</SafetyNote>
       {!mine ? (
         <Button title="Report this post" icon="flag-outline" variant="quiet" onPress={() => router.push({ pathname: '/report', params: { postId: post.id, userId: post.author_id } })} />

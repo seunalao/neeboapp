@@ -85,7 +85,16 @@ export default function BlockScreen() {
             <T variant="title" style={{ letterSpacing: 4 }}>
               {block.invite_code}
             </T>
-            <Button title="Invite neighbours" icon="share-social-outline" variant="secondary" onPress={invite} />
+            <View style={styles.row}>
+              <Button title="Invite" icon="share-social-outline" variant="secondary" style={{ flex: 1 }} onPress={invite} />
+              <Button
+                title="Status card"
+                icon="image-outline"
+                variant="secondary"
+                style={{ flex: 1 }}
+                onPress={() => router.push({ pathname: '/share', params: { type: 'block', id } })}
+              />
+            </View>
           </Card>
           <Button title="Block chat, polls and plans" icon="chatbubbles-outline" onPress={() => router.push({ pathname: '/talk/[id]', params: { id } })} />
           <View style={styles.row}>

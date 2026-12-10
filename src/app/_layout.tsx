@@ -88,6 +88,7 @@ function RootNavigator() {
         <Stack.Screen name="pro-edit" options={{ title: 'Your pro profile' }} />
         <Stack.Screen name="support" options={{ title: 'Help and support' }} />
         <Stack.Screen name="staff" options={{ title: 'Neebo team' }} />
+        <Stack.Screen name="share" options={{ presentation: 'modal', title: 'Share' }} />
       </Stack.Protected>
     </Stack>
   );

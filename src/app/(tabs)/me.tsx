@@ -71,6 +71,10 @@ export default function Me() {
         </View>
       </View>
 
+      {streak.days > 0 ? (
+        <Button title="Share my streak" icon="share-social-outline" variant="secondary" onPress={() => router.push({ pathname: '/share', params: { type: 'streak' } })} />
+      ) : null}
+
       <Card>
         <T variant="heading">How to earn points</T>
         <T>• Help someone with their ask and get chosen: +20</T>
