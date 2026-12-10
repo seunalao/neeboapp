@@ -3,11 +3,12 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { Button, Chip, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
+import { Button, Card, Chip, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
 import { fetchMyNeebos, useMyBlocks, type Neebo } from '@/lib/my-blocks';
+import { dropLabel, neeboHourState } from '@/lib/neebo-time';
 import { ASK_CATEGORIES, GIVE_CATEGORIES, TRADES } from '@/lib/options';
 import { friendlyError, supabase } from '@/lib/supabase';
 import type { Audience, PostKind } from '@/lib/types';
@@ -34,6 +35,7 @@ export default function Compose() {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [neeboHour, setNeeboHour] = useState(true);
   const [audience, setAudience] = useState<Audience>(params.to ? 'private' : params.blockId ? 'block' : 'nearby');
   const [blockId, setBlockId] = useState<string | null>(params.blockId ?? null);
   const [recipientId, setRecipientId] = useState<string | null>(params.to ?? null);
@@ -80,6 +82,7 @@ export default function Compose() {
           title: title.trim(),
           body: body.trim() || null,
           photo_url: photoUrl,
+          neebo_hour: kind === 'give' && neeboHour,
           audience,
           block_id: audience === 'block' ? blockId : null,
           recipient_id: audience === 'private' ? recipientId : null,
@@ -150,6 +153,24 @@ export default function Compose() {
         </Pressable>
       )}
 
+      {kind === 'give' && !neeboHourState().live ? (
+        <Card>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T variant="heading" style={{ fontSize: 17 }}>
+                Drop it at Neebo Hour
+              </T>
+              <T variant="label">
+                {neeboHour
+                  ? `Your item appears for everyone ${dropLabel()}, when neighbours are looking for free stuff.`
+                  : 'Your item appears straight away.'}
+              </T>
+            </View>
+            <Switch accessibilityLabel="Drop it at Neebo Hour" value={neeboHour} onValueChange={setNeeboHour} trackColor={{ true: colors.teal }} />
+          </View>
+        </Card>
+      ) : null}
+
       <View style={{ gap: space.sm }}>
         <T variant="heading">Who should see this?</T>
         <View style={styles.kindRow}>
@@ -191,6 +212,7 @@ export default function Compose() {
 
 const styles = StyleSheet.create({
   kindRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   photoBox: {
     height: 160,
     borderRadius: radius.lg,

@@ -1,20 +1,35 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
+
+import { APRICOT_TINT } from '@/components/daily';
 
 import { Button, Card, Screen, T, Tag } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
+import { timeAgo } from '@/lib/location';
+import { streakStatus } from '@/lib/neebo-time';
 import { supabase } from '@/lib/supabase';
-import { space } from '@/theme';
+import { colors, radius, space } from '@/theme';
+
+type LedgerRow = { id: string; amount: number; note: string | null; created_at: string };
 
 export default function Me() {
-  const { profile, signOut } = useAuth();
+  const { profile, signOut, refreshProfile } = useAuth();
   const userId = useUserId();
   const [stats, setStats] = useState({ asks: 0, gives: 0, helped: 0 });
+  const [ledger, setLedger] = useState<LedgerRow[]>([]);
 
   useFocusEffect(
     useCallback(() => {
+      refreshProfile();
       (async () => {
+        const { data } = await supabase
+          .from('points_ledger')
+          .select('id, amount, note, created_at')
+          .order('created_at', { ascending: false })
+          .limit(10);
+        setLedger((data as LedgerRow[]) ?? []);
         const [asks, gives, helped] = await Promise.all([
           supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId).eq('kind', 'ask'),
           supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId).eq('kind', 'give'),
@@ -22,15 +37,58 @@ export default function Me() {
         ]);
         setStats({ asks: asks.count ?? 0, gives: gives.count ?? 0, helped: helped.count ?? 0 });
       })();
-    }, [userId]),
+    }, [userId, refreshProfile]),
   );
 
   if (!profile) return null;
+  const streak = streakStatus(profile);
 
   return (
     <Screen>
       <T variant="title">{profile.display_name}</T>
       {profile.area_name ? <T variant="label">{profile.area_name}</T> : null}
+
+      <View style={styles.stats}>
+        <View style={[styles.highlight, { backgroundColor: APRICOT_TINT }]}>
+          <Ionicons name={streak.days > 0 ? 'flame' : 'flame-outline'} size={24} color={colors.navy} />
+          <T variant="title">{streak.days}</T>
+          <T variant="label" style={{ color: colors.navy, textAlign: 'center' }}>
+            Day streak{'\n'}(best {Math.max(profile.longest_streak, streak.days)})
+          </T>
+        </View>
+        <View style={[styles.highlight, { backgroundColor: colors.sage }]}>
+          <Ionicons name="star" size={24} color={colors.navy} />
+          <T variant="title">{profile.points}</T>
+          <T variant="label" style={{ color: colors.navy, textAlign: 'center' }}>
+            Neebo Points
+          </T>
+        </View>
+      </View>
+
+      <Card>
+        <T variant="heading">How to earn points</T>
+        <T>• Help someone with their ask and get chosen: +20</T>
+        <T>• Pass on a free item: +20</T>
+        <T>• Keep your streak going: +5 at 3 days, +15 at 7, +30 at 14, +75 at 30</T>
+        <T variant="label">Your streak grows each day you ask, give or help. Soon you’ll spend points on airtime and data in Pay.</T>
+      </Card>
+
+      {ledger.length > 0 ? (
+        <Card>
+          <T variant="heading">Recent points</T>
+          {ledger.map((l) => (
+            <View key={l.id} style={styles.ledgerRow}>
+              <View style={{ flex: 1 }}>
+                <T numberOfLines={2}>{l.note ?? 'Neebo Points'}</T>
+                <T variant="label">{timeAgo(l.created_at)}</T>
+              </View>
+              <T variant="heading" style={{ fontSize: 17 }}>
+                +{l.amount}
+              </T>
+            </View>
+          ))}
+        </Card>
+      ) : null}
 
       <View style={styles.stats}>
         <Stat value={stats.asks} label="Asks" />
@@ -78,6 +136,8 @@ function Stat({ value, label }: { value: number; label: string }) {
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: space.sm },
+  highlight: { flex: 1, alignItems: 'center', gap: 2, padding: space.lg, borderRadius: radius.lg },
+  ledgerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
 });
 

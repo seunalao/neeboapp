@@ -16,6 +16,10 @@ export type Profile = {
   notify_push: boolean;
   notify_email: boolean;
   onboarded: boolean;
+  current_streak: number;
+  longest_streak: number;
+  last_active_day: string | null;
+  points: number;
 };
 
 export type Block = {
@@ -45,6 +49,8 @@ export type FeedPost = {
   distance_km: number | null;
   status: PostStatus;
   response_count: number;
+  neebo_hour: boolean;
+  visible_from: string;
   created_at: string;
 };
 

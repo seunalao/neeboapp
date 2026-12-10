@@ -1,13 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NeeboHourCard, StreakRow } from '@/components/daily';
 import { PostCard } from '@/components/post-card';
 import { Button, Chip, Empty, T } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useNotificationCounts } from '@/lib/notifications';
+import { supabase } from '@/lib/supabase';
 import type { PostKind } from '@/lib/types';
 import { useFeed } from '@/lib/use-feed';
 import { colors, fonts, space } from '@/theme';
@@ -20,10 +22,21 @@ function greeting(): string {
 }
 
 export default function Home() {
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
   const [kind, setKind] = useState<PostKind | null>(null);
   const { posts, loading, error, reload } = useFeed({ kind });
   const { activity } = useNotificationCounts();
+  const [upcoming, setUpcoming] = useState(0);
+
+  const lat = profile?.approx_lat ?? null;
+  const lng = profile?.approx_lng ?? null;
+  // Streak and points change on the server, so pick them up whenever Home is shown.
+  useFocusEffect(
+    useCallback(() => {
+      refreshProfile();
+      supabase.rpc('neebo_hour_upcoming', { my_lat: lat, my_lng: lng }).then(({ data }) => setUpcoming((data as number) ?? 0));
+    }, [refreshProfile, lat, lng]),
+  );
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -41,6 +54,7 @@ export default function Home() {
                 <T variant="title">
                   {greeting()}, {profile?.display_name ?? 'neebo'}!
                 </T>
+                <StreakRow profile={profile} />
               </View>
               <Pressable
                 accessibilityRole="button"
@@ -72,6 +86,8 @@ export default function Home() {
                 onPress={() => router.push({ pathname: '/compose', params: { kind: 'give' } })}
               />
             </View>
+
+            <NeeboHourCard upcoming={upcoming} onShowFreeStuff={() => setKind('give')} />
 
             <View style={styles.filters}>
               <Chip label="Everything" selected={kind === null} onPress={() => setKind(null)} />

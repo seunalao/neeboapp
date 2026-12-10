@@ -19,6 +19,7 @@ export default function BlockScreen() {
   const [isMember, setIsMember] = useState(false);
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [leaders, setLeaders] = useState<{ user_id: string; display_name: string | null; points: number; current_streak: number }[]>([]);
   const { posts } = useFeed({ blockId: id });
 
   const load = useCallback(async () => {
@@ -31,6 +32,8 @@ export default function BlockScreen() {
     const { data: members, count } = await supabase.from('block_members').select('user_id', { count: 'exact' }).eq('block_id', id);
     setMemberCount(count ?? 0);
     setIsMember(((members ?? []) as { user_id: string }[]).some((m) => m.user_id === userId));
+    const { data: board } = await supabase.rpc('block_leaderboard', { target_block: id });
+    setLeaders((board as typeof leaders) ?? []);
   }, [id, userId]);
 
   useFocusEffect(
@@ -96,6 +99,24 @@ export default function BlockScreen() {
 
       {isMember ? (
         <>
+          {leaders.length > 0 ? (
+            <Card>
+              <T variant="heading">Top neebos this month</T>
+              {leaders.map((l, i) => (
+                <View key={l.user_id} style={styles.leaderRow}>
+                  <T variant="heading" style={{ width: 28, fontSize: 17 }}>
+                    {i + 1}.
+                  </T>
+                  <T style={{ flex: 1 }}>
+                    {l.display_name ?? 'A neebo'}
+                    {l.user_id === userId ? ' (you)' : ''}
+                  </T>
+                  <T variant="label">{l.points} pts</T>
+                </View>
+              ))}
+            </Card>
+          ) : null}
+
           <T variant="heading">In this Block</T>
           {posts.length === 0 ? <T style={{ color: colors.textMuted }}>Nothing here yet. Start things off with an ask or a give.</T> : null}
           {posts.map((p) => (
@@ -111,4 +132,5 @@ export default function BlockScreen() {
 const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   row: { flexDirection: 'row', gap: space.md },
+  leaderRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 32 },
 });

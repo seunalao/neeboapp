@@ -6,6 +6,7 @@ import { Alert, Platform, StyleSheet, View } from 'react-native';
 import { Button, Card, Empty, Field, Loading, SafetyNote, Screen, T, Tag } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
 import { describeDistance, distanceKm, timeAgo } from '@/lib/location';
+import { isPendingDrop } from '@/lib/neebo-time';
 import { useNotificationCounts } from '@/lib/notifications';
 import { categoryLabel } from '@/lib/options';
 import { friendlyError, supabase } from '@/lib/supabase';
@@ -23,6 +24,8 @@ type PostDetail = {
   photo_url: string | null;
   audience: Audience;
   status: PostStatus;
+  neebo_hour: boolean;
+  visible_from: string;
   area_name: string | null;
   approx_lat: number | null;
   approx_lng: number | null;
@@ -132,6 +135,7 @@ export default function PostScreen() {
         <Tag icon={post.kind === 'ask' ? 'hand-left-outline' : 'gift-outline'} label={post.kind === 'ask' ? 'Ask' : 'Give · free'} tone={post.kind === 'ask' ? 'sage' : 'apricot'} />
         <Tag label={categoryLabel(post.kind, post.category)} />
         {post.trade ? <Tag icon="construct-outline" label={post.trade} /> : null}
+        {isPendingDrop(post.visible_from) ? <Tag icon="time-outline" label="Drops at Neebo Hour, 7pm" tone="navy" /> : post.neebo_hour ? <Tag icon="sparkles-outline" label="Neebo Hour" tone="apricot" /> : null}
         {post.status === 'matched' ? <Tag icon="checkmark-circle-outline" label="Matched" tone="navy" /> : null}
         {post.status === 'closed' ? <Tag icon="close-circle-outline" label="Closed" tone="navy" /> : null}
       </View>
