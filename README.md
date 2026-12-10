@@ -107,7 +107,7 @@ npm install
 **Option A: a hosted project** (easiest)
 
 1. Create a project at [supabase.com](https://supabase.com). Pick a region close to Nigeria, such as `eu-west-2` (London).
-2. Apply the schema: run `npx supabase link` then `npx supabase db push`. Or open **SQL Editor** and run each file in `supabase/migrations/`, in order.
+2. Apply the schema: run `npx supabase link` then `npx supabase db push --remote`. Or open **SQL Editor** and run each file in `supabase/migrations/`, in order.
 3. Turn on phone sign-in: **Authentication → Sign In / Providers → Phone**. Add an SMS provider (Twilio Verify, MessageBird, Vonage or Textlocal). For testing without sending real texts, add **test phone numbers** with fixed codes on the same page, for example `2348000000001` → `123456`.
 4. Copy `.env.example` to `.env` and fill in the project URL and anon key from **Project Settings → API**.
 

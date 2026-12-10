@@ -6,7 +6,7 @@ project_id = "neebo"
 site_url = "neebo://"
 
 [auth.sms]
-enable_signup = true
+enabled = true
 enable_confirmations = true
 template = "Your Neebo code is {{ .Code }}"
 
