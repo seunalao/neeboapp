@@ -99,7 +99,7 @@ export default function Me() {
         <T>• Help someone with their ask and get chosen: +20</T>
         <T>• Pass on a free item: +20</T>
         <T>• Keep your streak going: +5 at 3 days, +15 at 7, +30 at 14, +75 at 30</T>
-        <T variant="label">Your streak grows each day you ask, give or help. Soon you’ll spend points on airtime and data in Pay.</T>
+        <T variant="label">Your streak grows each day you ask, give or help. In Pay, each point is ₦1 off, up to ₦500 a payment.</T>
       </Card>
 
       {ledger.length > 0 ? (
@@ -112,7 +112,8 @@ export default function Me() {
                 <T variant="label">{timeAgo(l.created_at)}</T>
               </View>
               <T variant="heading" style={{ fontSize: 17 }}>
-                +{l.amount}
+                {l.amount > 0 ? '+' : ''}
+                {l.amount}
               </T>
             </View>
           ))}

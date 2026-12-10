@@ -15,14 +15,14 @@ import { colors, fonts, radius, space } from '@/theme';
 type SupportMessage = { id: string; thread_user_id: string; sender_id: string; from_staff: boolean; body: string; created_at: string };
 
 export default function Support() {
-  const params = useLocalSearchParams<{ user?: string; name?: string }>();
+  const params = useLocalSearchParams<{ user?: string; name?: string; about?: string }>();
   const userId = useUserId();
   const { profile } = useAuth();
   const thread = params.user ?? userId;
   const asStaff = thread !== userId;
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [status, setStatus] = useState<'open' | 'resolved'>('open');
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(params.about ? `About ${params.about}: ` : '');
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<FlatList<SupportMessage>>(null);
   const { refresh: refreshCounts } = useNotificationCounts();

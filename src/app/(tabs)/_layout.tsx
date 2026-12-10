@@ -47,6 +47,7 @@ export default function TabsLayout() {
           tabBarBadgeStyle: { backgroundColor: colors.apricot, color: colors.navy, fontFamily: fonts.label },
         }}
       />
+      <Tabs.Screen name="pay" options={{ title: 'Pay', tabBarIcon: icon('wallet-outline') }} />
       <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: icon('person-circle-outline') }} />
     </Tabs>
   );

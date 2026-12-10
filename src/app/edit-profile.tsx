@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
-import { Button, Card, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
+import { CURRENCIES } from '@/lib/pay';
+import { Button, Card, Chip, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
 import { getApproxLocation } from '@/lib/location';
 import { INTERESTS, ROLES, ROLES_WITH_TRADES, TRADES } from '@/lib/options';
@@ -23,6 +24,7 @@ export default function EditProfile() {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [notifyPush, setNotifyPush] = useState(profile?.notify_push ?? true);
   const [notifyEmail, setNotifyEmail] = useState(profile?.notify_email ?? false);
+  const [currency, setCurrency] = useState<string | null>(profile?.display_currency ?? null);
   const [pushNote, setPushNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +64,7 @@ export default function EditProfile() {
         interests,
         notify_push: notifyPush,
         notify_email: notifyEmail,
+        display_currency: currency,
         ...(coords ? { approx_lat: coords.lat, approx_lng: coords.lng } : {}),
       })
       .eq('id', userId);
@@ -114,6 +117,16 @@ export default function EditProfile() {
         </Card>
         {pushNote ? <T variant="label" style={{ color: colors.text }}>{pushNote}</T> : null}
       </View>
+      <View style={{ gap: space.sm }}>
+        <T variant="heading">Also show prices in</T>
+        <T variant="label">For neebos abroad. Pay shows a rough price next to the naira amount; you’re still charged in naira.</T>
+        <View style={styles.chips}>
+          <Chip label="Naira only" selected={!currency} onPress={() => setCurrency(null)} />
+          {CURRENCIES.map((c) => (
+            <Chip key={c.code} label={`${c.symbol} ${c.code}`} selected={currency === c.code} onPress={() => setCurrency(c.code)} />
+          ))}
+        </View>
+      </View>
       {error ? <T style={{ color: colors.danger }}>{error}</T> : null}
       <Button title="Save" onPress={save} loading={busy} disabled={!name.trim() || area.trim().length < 2} />
     </Screen>
@@ -121,5 +134,6 @@ export default function EditProfile() {
 }
 
 const styles = StyleSheet.create({
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: 52 },
 });

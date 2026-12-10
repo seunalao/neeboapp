@@ -91,6 +91,9 @@ function RootNavigator() {
         <Stack.Screen name="share" options={{ presentation: 'modal', title: 'Share' }} />
         <Stack.Screen name="trip/new" options={{ presentation: 'modal', title: 'Share my trip' }} />
         <Stack.Screen name="trip/[id]" options={{ title: 'Trip' }} />
+        <Stack.Screen name="pay/new" options={{ presentation: 'modal', title: 'Pay' }} />
+        <Stack.Screen name="pay/[id]" options={{ title: 'Payment' }} />
+        <Stack.Screen name="pay/return" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
   );

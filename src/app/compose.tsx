@@ -5,9 +5,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { BillForm, billProblem, billRow, emptyBill, type BillDraft } from '@/components/bill-form';
 import { OnHoldNotice } from '@/components/on-hold';
 import { Button, Card, Chip, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
+import { localPhone } from '@/lib/pay';
 import { fetchMyNeebos, useMyBlocks, type Neebo } from '@/lib/my-blocks';
 import { dropLabel, neeboHourState } from '@/lib/neebo-time';
 import { ASK_CATEGORIES, GIVE_CATEGORIES, TRADES } from '@/lib/options';
@@ -17,13 +19,13 @@ import type { Audience, PostKind } from '@/lib/types';
 import { colors, radius, space } from '@/theme';
 
 export default function Compose() {
-  const params = useLocalSearchParams<{ kind?: PostKind; blockId?: string; to?: string }>();
+  const params = useLocalSearchParams<{ kind?: PostKind; blockId?: string; to?: string; category?: string }>();
   const userId = useUserId();
-  const { profile } = useAuth();
+  const { session, profile } = useAuth();
   const { blocks } = useMyBlocks();
 
   const [kind, setKind] = useState<PostKind>(params.kind === 'give' ? 'give' : 'ask');
-  const [category, setCategory] = useState<string>('');
+  const [category, setCategory] = useState<string>(params.category ?? '');
   const [trade, setTrade] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -32,6 +34,8 @@ export default function Compose() {
   const [audience, setAudience] = useState<Audience>(params.to ? 'private' : params.blockId ? 'block' : 'nearby');
   const [blockId, setBlockId] = useState<string | null>(params.blockId ?? null);
   const [recipientId, setRecipientId] = useState<string | null>(params.to ?? null);
+  const [withBill, setWithBill] = useState(params.category === 'bill');
+  const [bill, setBill] = useState<BillDraft>(() => emptyBill(localPhone(session?.user.phone ?? '') ?? ''));
   const [neebos, setNeebos] = useState<Neebo[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,12 +51,15 @@ export default function Compose() {
     if (!result.canceled) setPhoto(result.assets[0]);
   }
 
+  const hasBill = kind === 'ask' && category === 'bill' && withBill;
+
   function validate(): string | null {
     if (!category) return kind === 'ask' ? 'What kind of help do you need?' : 'Pick a category.';
     if (title.trim().length < 3) return 'Add a short title.';
     if (kind === 'give' && !photo && !body.trim()) return 'Add a photo or a short description so neighbours know what it is.';
     if (audience === 'block' && !blockId) return 'Choose a Block.';
     if (audience === 'private' && !recipientId) return 'Choose a neebo.';
+    if (hasBill) return billProblem(bill);
     return null;
   }
 
@@ -86,6 +93,10 @@ export default function Compose() {
         .select('id')
         .single();
       if (err) throw err;
+      if (hasBill) {
+        const { error: billErr } = await supabase.from('bill_requests').insert(billRow(data.id, bill));
+        if (billErr) setError('Your ask is up, but the bill details didn’t save. You can still share them in chat.');
+      }
       router.replace({ pathname: '/post/[id]', params: { id: data.id } });
     } catch (e) {
       setError(friendlyError(e));
@@ -133,6 +144,16 @@ export default function Compose() {
         multiline
         maxLength={1000}
       />
+
+      {kind === 'ask' && category === 'bill' ? (
+        <>
+          <View style={styles.switchRow}>
+            <T style={{ flex: 1 }}>Let a neebo pay it in the app</T>
+            <Switch accessibilityLabel="Add bill details" value={withBill} onValueChange={setWithBill} trackColor={{ true: colors.teal }} />
+          </View>
+          {withBill ? <BillForm value={bill} onChange={setBill} /> : null}
+        </>
+      ) : null}
 
       {kind === 'give' && (
         <Pressable accessibilityRole="button" accessibilityLabel="Add a photo" onPress={pickPhoto} style={styles.photoBox}>

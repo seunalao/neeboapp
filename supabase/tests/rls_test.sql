@@ -14,6 +14,12 @@ update public.profiles set display_name = 'Chidi', area_name = 'Lekki', approx_l
 do $$ begin
   assert (select approx_lat from public.profiles where display_name = 'Ada') = 6.51, 'location coarsened';
   assert not exists (select 1 from information_schema.columns where table_schema = 'public' and column_name ilike '%phone%'), 'no phone column in public schema';
+  -- Numbers typed into Pay are never readable through the API (only the last 4 digits).
+  assert not exists (
+    select 1 from information_schema.column_privileges
+    where table_schema = 'public' and grantee = 'authenticated' and privilege_type = 'SELECT'
+      and column_name in ('recipient_number', 'billers_code')
+  ), 'pay numbers not readable';
 end $$;
 
 -- ---- As Ada

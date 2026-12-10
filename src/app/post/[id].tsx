@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { TrustBadges } from '@/components/badges';
+import { BillCard } from '@/components/bill-form';
 import { ProBadge, RatePro } from '@/components/pro';
 import { Button, Card, Empty, Field, Loading, SafetyNote, Screen, T, Tag } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
@@ -173,6 +174,9 @@ export default function PostScreen() {
       {!mine ? <TrustBadges badges={badges[post.author_id]} /> : null}
       {post.photo_url ? <Image source={post.photo_url} style={styles.photo} contentFit="cover" accessibilityLabel={post.title} /> : null}
       {post.body ? <T>{post.body}</T> : null}
+      {post.kind === 'ask' && post.category === 'bill' && (mine || myResponse?.status === 'chosen') ? (
+        <BillCard postId={post.id} canPay={!mine && myResponse?.status === 'chosen'} authorName={post.author?.display_name ?? 'them'} />
+      ) : null}
 
       {mine ? (
         <View style={{ gap: space.md }}>

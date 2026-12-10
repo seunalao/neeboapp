@@ -22,6 +22,7 @@ export type Profile = {
   points: number;
   suspended_until: string | null;
   suspension_reason: string | null;
+  display_currency: string | null;
 };
 
 export type Block = {

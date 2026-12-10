@@ -57,6 +57,22 @@ export function friendlyError(error: unknown): string {
     cannot_suspend_self: 'You can’t put your own account on hold.',
     no_post_to_hide: 'This report isn’t about a post.',
     no_user_to_suspend: 'This report doesn’t name a person.',
+    // Pay
+    invalid_service: 'Pick what you’re paying for.',
+    invalid_provider: 'Pick a provider.',
+    invalid_number: 'Enter a Nigerian mobile number, e.g. 0803 123 4567.',
+    invalid_account: 'Check the meter or smartcard number.',
+    invalid_meter_type: 'Pick prepaid or postpaid.',
+    invalid_plan: 'That plan isn’t available any more. Pick another.',
+    invalid_amount: 'Check the amount.',
+    customer_not_found: 'We couldn’t find that account. Check the number and provider.',
+    not_your_bill: 'Only the neebo who was chosen can pay this bill, and only once.',
+    not_your_neebo: 'You can pay for neebos who share a Block with you.',
+    too_many_payments: 'That’s a lot of payments in an hour. Please wait a little and try again.',
+    price_changed: 'The price of this plan has changed. Ask your neebo to update the bill.',
+    checkout_unavailable: 'Paystack isn’t responding right now. Nothing was charged. Please try again.',
+    pay_unavailable: 'Pay isn’t available right now. Please try again later.',
+    payment_not_found: 'We couldn’t find that payment.',
   };
   for (const [code, text] of Object.entries(known)) {
     if (message.includes(code)) return text;

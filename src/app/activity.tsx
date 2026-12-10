@@ -12,7 +12,7 @@ import { colors, space } from '@/theme';
 
 type Item = {
   id: string;
-  kind: 'response' | 'chosen' | 'new_ask' | 'message' | 'reward' | 'streak' | 'neebo_hour' | 'block' | 'support' | 'trip';
+  kind: 'response' | 'chosen' | 'new_ask' | 'message' | 'reward' | 'streak' | 'neebo_hour' | 'block' | 'support' | 'trip' | 'pay';
   title: string;
   body: string | null;
   url: string;
@@ -31,6 +31,7 @@ const ICONS: Record<Item['kind'], IconName> = {
   block: 'people-outline',
   support: 'shield-checkmark-outline',
   trip: 'walk-outline',
+  pay: 'wallet-outline',
 };
 
 export default function Activity() {

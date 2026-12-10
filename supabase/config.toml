@@ -24,3 +24,10 @@ enabled = true
 account_sid = "local-dev-placeholder"
 message_service_sid = "local-dev-placeholder"
 auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+
+# Neebo Pay. Both check their own credentials (a user JWT, a sweep secret, or Paystack's signature).
+[functions.pay]
+verify_jwt = false
+
+[functions.paystack-webhook]
+verify_jwt = false

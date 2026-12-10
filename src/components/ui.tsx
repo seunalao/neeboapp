@@ -52,14 +52,16 @@ export function T({
   style,
   children,
   numberOfLines,
+  selectable,
 }: {
   variant?: TextVariant;
   style?: StyleProp<TextStyle>;
   children: ReactNode;
   numberOfLines?: number;
+  selectable?: boolean;
 }) {
   return (
-    <Text style={[type[variant], style]} numberOfLines={numberOfLines}>
+    <Text style={[type[variant], style]} numberOfLines={numberOfLines} selectable={selectable}>
       {children}
     </Text>
   );

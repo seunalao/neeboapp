@@ -4,7 +4,7 @@
 
 This repository holds the Stage 1 MVP ("My neebos"). The app is built with **Expo (React Native)**, so one codebase runs on iOS, Android and the web. **Supabase** handles phone sign-in, the Postgres database (with the security rules), realtime chat, photo storage and scheduled jobs.
 
-## What's built so far: all of Stage 1 except Pay
+## What's built so far: all of Stage 1
 
 | Area | What works |
 | --- | --- |
@@ -23,10 +23,11 @@ This repository holds the Stage 1 MVP ("My neebos"). The app is built with **Exp
 | **Share cards** | Branded 9:16 cards (1080 x 1920) for WhatsApp status: an ask, a give, a Block invite with its code, or your streak. Or share as a plain message. Only nearby posts can be shared; Block and private posts stay inside Neebo. |
 | **Share my trip** | Before meeting someone, tell up to 5 neebos from your Blocks where you're going, who you're meeting and when you'll be back. If you don't tap "I'm back safe" in time, you and they get an alert. Add time, cancel, or tell someone outside Neebo on WhatsApp. |
 | **Trust badges** | Worked out by the database from things people can't edit: Helpful neebo (5+ times chosen), Super neebo (20+), 7- and 30-day streaks, Top rated pro, Association confirmed, Neebo for 6+ months. An **ID checked** badge is ready for when an identity provider (e.g. NIN) is connected. |
+| **Pay** | A Pay tab for airtime, data, TV, electricity and internet, paid through Paystack (card, bank transfer, USSD) and delivered by VTpass. Meter and smartcard names are checked before you pay; electricity tokens show on the receipt and in the alert. **Pay for them:** top up a neebo from your Blocks, or add bill details to a "bill paid" ask so the neebo you choose can pay it straight to the provider (they only ever see the last 4 digits). Spend Neebo Points (₦1 each, up to ₦500 and at most half a payment). Diaspora users can see a rough price in £, $, € or C$. If delivery fails you're refunded automatically; if the provider is slow, it keeps checking rather than charging twice. |
 | **Help and support** | Chat with the Neebo team from Me. Works even when an account is on hold, so people can appeal. |
 | **Neebo team tools** | For staff only: work through reports (hide the post, put the account on hold for 7 days, or dismiss), answer support chats, and confirm pro associations. Every action is logged with who did it. |
 | **Trust & safety** | Phone numbers never leave the auth system. Locations are rounded to about 1 km in the database. Safety notes in every exchange. Accounts on hold can read and talk to support, but the database refuses their posts, responses and messages. Hidden posts disappear for everyone except the author (who sees why) and staff. |
-| **Me** | Streak and points, recent points, how to earn, your trust badges, stats, your pro profile, help and support, house rules, edit profile (including notification settings), sign out. |
+| **Me** | Streak and points (including points spent in Pay), recent points, how to earn, your trust badges, stats, your pro profile, help and support, house rules, edit profile (including notification settings and the currency to show prices in), sign out. |
 | **Notifications** | Push alerts and an in-app **Activity** list (the bell on Home). Unread badges on the bell, the Chats tab and the app icon. Tapping an alert opens the right screen. |
 
 ### Who gets notified
@@ -48,25 +49,25 @@ This repository holds the Stage 1 MVP ("My neebos"). The app is built with **Exp
 | Someone shares a trip with you | The neebos they picked | The trip |
 | A trip runs late without a check-in | The traveller and the neebos looking out (on a high-priority Safety channel) | The trip |
 | The traveller is back safe or cancels | The neebos looking out | The trip |
+| A payment is delivered (with the token for electricity) or refunded | The payer | The receipt |
+| A neebo pays for you or pays your bill ask | You: "Bola paid your electricity" | The receipt |
 
 Turning push off in Edit profile stops pushes, but alerts still appear in Activity.
 
-### Still to come in Stage 1
-
-1. **Pay tab:** airtime, data, TV, electricity and internet through Paystack + VTpass, plus "Pay for them". Needs the payment accounts.
-
-Follow-ups:
+### Follow-ups
 
 - **ID check:** connect an identity provider (for example a NIN verification API) in an Edge Function that sets `profiles.id_verified_at`. The badge then shows automatically.
 - **Notifications:** email alerts (the setting is saved but nothing is sent yet), checking Expo push receipts to catch late delivery failures, muting a chat or Block, and quiet hours.
 - **Share cards:** set `EXPO_PUBLIC_APP_LINK` once there's a store page or landing page, so it's printed on the cards and messages.
+- **Pay:** keep `fx_rates` fresh (a daily job from a rates API; prices abroad hide themselves when a rate is over 7 days old), a staff view of stuck payments and refunds, saved cards via Paystack authorizations, and the VTpass commission report.
 - **Moderation:** alert staff about new reports and support messages (they check the console for now), and more hold lengths than 7 days.
 
 ## Project layout
 
 ```
 src/app/            Screens (Expo Router: every file is a route)
-  (tabs)/           Home, Blocks, Post, Chats, Me
+  (tabs)/           Home, Blocks, Post, Chats, Pay, Me
+  pay/              Buy (new.tsx, also pays a neebo's bill ask), receipt ([id].tsx), Paystack return link
   post/[id].tsx     Post detail, respond, choose who gets it, rate a pro
   chat/[id].tsx     Realtime chat
   block/            Block page, start a Block, join with code
@@ -80,11 +81,13 @@ src/app/            Screens (Expo Router: every file is a route)
   activity.tsx      Notifications list
   onboarding.tsx    The under-a-minute onboarding
 src/components/     Shared UI (buttons, cards, chips, post card, share card, badges)
-src/lib/            Supabase client, auth, feed, location, push, notifications, Lagos time, trips, sharing
+src/lib/            Supabase client, auth, feed, location, push, notifications, Lagos time, trips, sharing, pay
 src/theme.ts        Brand colours, type and spacing from the brand guidelines
 supabase/
   migrations/       Database schema, security rules, functions, notification triggers and scheduled jobs
-  functions/        Edge Functions: send-push delivers notifications via Expo
+  functions/        Edge Functions: send-push delivers notifications via Expo; pay (plans, account checks,
+                    checkout, sweeps) and paystack-webhook; _shared/ holds the Paystack and VTpass clients
+                    and the payment state machine, shared with the app's catalog
   tests/            Database behaviour tests (run with npm run test:db)
 assets/brand/       The approved logo references (raster)
 ```
@@ -164,14 +167,46 @@ select id from auth.users where phone = '2348012345678';
 
 They then see **Neebo team tools** on the Me tab.
 
+### 6. Turn on Pay
+
+You need a [Paystack](https://paystack.com) business account and a [VTpass](https://vtpass.com) account. Start with both in test mode.
+
+1. Set the secrets:
+
+   ```bash
+   npx supabase secrets set \
+     PAYSTACK_SECRET_KEY=sk_test_... \
+     VTPASS_API_KEY=... VTPASS_PUBLIC_KEY=PK_... VTPASS_SECRET_KEY=SK_... \
+     PAY_SWEEP_SECRET=$(openssl rand -hex 24)
+   ```
+
+   VTpass uses its sandbox until you also set `VTPASS_BASE_URL=https://vtpass.com/api`. Optional: `PAY_EMAIL_DOMAIN` (Paystack needs an email; Neebo sends `<user id>@neebo.app`, never the person's details) and `PAY_RETURN_URLS` (comma-separated links checkout may return to; default `neebo://`, add `exp://` while testing in Expo Go).
+2. Deploy: `npx supabase functions deploy pay paystack-webhook`.
+3. In the Paystack dashboard, under **Settings → API Keys & Webhooks**, set the webhook URL to `https://<project-ref>.supabase.co/functions/v1/paystack-webhook`.
+4. In **SQL Editor**, let the database run the 2-minute sweep (it finishes payments whose webhook was missed, re-checks slow deliveries and retries refunds):
+
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/pay', 'pay_function_url');
+   select vault.create_secret('<the same PAY_SWEEP_SECRET>', 'pay_sweep_secret');
+   ```
+5. For prices abroad, keep `fx_rates` up to date (naira per unit):
+
+   ```sql
+   insert into public.fx_rates (currency, ngn_per_unit) values ('GBP', 2050), ('USD', 1550), ('EUR', 1700), ('CAD', 1120)
+   on conflict (currency) do update set ngn_per_unit = excluded.ngn_per_unit, updated_at = now();
+   ```
+
+How a payment works: the app asks the `pay` function to start one. It checks the plan price with VTpass, takes any points, and opens Paystack checkout. When Paystack confirms (webhook or the app coming back), the function re-checks the amount with Paystack's API and only then asks VTpass to deliver. A clear failure is refunded through Paystack with points returned; an unclear answer is re-checked with VTpass, never refunded blindly, so nobody gets both the airtime and their money back. Check the VTpass service IDs in `supabase/functions/_shared/pay-catalog.ts` against your dashboard before going live.
+
 ### Scheduled jobs
 
-If the `pg_cron` extension is available (it is on Supabase), the migrations schedule: streak reminders at 6pm Lagos, the Neebo Hour drop at 7pm Lagos, and overdue-trip alerts every 5 minutes. If you turned `pg_cron` on after running the migrations, schedule them yourself:
+If the `pg_cron` extension is available (it is on Supabase), the migrations schedule: streak reminders at 6pm Lagos, the Neebo Hour drop at 7pm Lagos, overdue-trip alerts every 5 minutes, and the Pay sweep every 2 minutes. If you turned `pg_cron` on after running the migrations, schedule them yourself:
 
 ```sql
 select cron.schedule('neebo-streak-reminders', '0 17 * * *', 'select public.send_streak_reminders()');
 select cron.schedule('neebo-hour', '0 18 * * *', 'select public.announce_neebo_hour()');
 select cron.schedule('neebo-overdue-trips', '*/5 * * * *', 'select public.flag_overdue_trips()');
+select cron.schedule('neebo-pay-sweep', '*/2 * * * *', 'select public.pay_kick_sweep()');
 ```
 
 ### Checks
@@ -179,7 +214,7 @@ select cron.schedule('neebo-overdue-trips', '*/5 * * * *', 'select public.flag_o
 ```bash
 npm run typecheck
 npm run lint
-npm run test:unit                                  # push delivery, Lagos time, trip messages
+npm run test:unit                                  # push delivery, Lagos time, trip messages, Paystack/VTpass handling
 PGHOST=localhost PGUSER=postgres npm run test:db   # needs a Postgres server; see supabase/tests/run.sh
 ```
 
@@ -191,6 +226,7 @@ The database tests run each file against a fresh database with every migration a
 - **block_talk_test**: only members read or write Block chat; one vote per poll; voters can't see who voted for what; RSVPs; admins can remove messages.
 - **pro_profiles_test**: pros can't confirm their own association or set their own rating; only the poster who chose a pro can rate them, once per job; find-a-pro ranking and distance; who you can start a chat with.
 - **support_moderation_test**: nobody can make themselves staff or lift their own hold; staff can hide posts and put accounts on hold, and it's logged; hidden posts vanish from the feed and can't be responded to; accounts on hold can't post but can talk to support; support chats are private.
+- **pay_test**: nobody can create or change a payment from the app; a short or late payment is refunded and points come back exactly once; a payment is delivered once; points limits hold; you can only pay for neebos who share a Block with you; the helper paying a bill never sees the number or meter, can't change what's paid, and can't pay it twice; accounts on hold can't pay.
 - **trips_badges_test**: only neebos from your Blocks can be picked to look out for you; the person you're meeting can't see your trip; late trips alert once; badges can't be self-awarded.
 
 ## Brand
