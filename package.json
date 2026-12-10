@@ -56,7 +56,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test:db": "bash supabase/tests/run.sh",
     "test:unit": "node --test 'src/**/*.test.ts' 'supabase/functions/**/*.test.ts'",
-    "deploy:web": "expo export --platform web --clear && eas deploy --prod"
+    "deploy:web": "expo export --platform web --clear && npx eas-cli deploy --prod"
   },
   "private": true
 }
