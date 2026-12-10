@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import type { ColorValue } from 'react-native';
 import { Tabs } from 'expo-router/js-tabs';
 
@@ -27,17 +26,6 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home-outline') }} />
       <Tabs.Screen name="blocks" options={{ title: 'Blocks', tabBarIcon: icon('people-outline') }} />
-      <Tabs.Screen
-        name="post"
-        options={{ title: 'Post', tabBarIcon: icon('add-circle'), tabBarActiveTintColor: colors.teal }}
-        listeners={{
-          tabPress: (e) => {
-            // "Post" opens the composer as a modal instead of switching tabs.
-            e.preventDefault();
-            router.push('/compose');
-          },
-        }}
-      />
       <Tabs.Screen
         name="chats"
         options={{
