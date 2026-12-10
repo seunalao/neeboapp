@@ -27,6 +27,8 @@ type PostDetail = {
   status: PostStatus;
   neebo_hour: boolean;
   visible_from: string;
+  hidden_at: string | null;
+  hidden_reason: string | null;
   area_name: string | null;
   approx_lat: number | null;
   approx_lng: number | null;
@@ -152,6 +154,16 @@ export default function PostScreen() {
         {post.status === 'closed' ? <Tag icon="close-circle-outline" label="Closed" tone="navy" /> : null}
       </View>
 
+      {post.hidden_at ? (
+        <Card tone="sage">
+          <T variant="heading">{mine ? 'The Neebo team removed this post' : 'Hidden by the Neebo team'}</T>
+          <T>
+            {mine ? 'Only you can see it now' : 'Only its author and the Neebo team can see it'}
+            {post.hidden_reason ? `. Reason: ${post.hidden_reason}` : ''}.
+          </T>
+          {mine ? <Button title="Talk to the Neebo team" variant="secondary" onPress={() => router.push('/support')} /> : null}
+        </Card>
+      ) : null}
       <T variant="title">{post.title}</T>
       <T variant="label">{[mine ? 'You' : (post.author?.display_name ?? 'A neebo'), where, timeAgo(post.created_at)].filter(Boolean).join(' · ')}</T>
       {post.photo_url ? <Image source={post.photo_url} style={styles.photo} contentFit="cover" accessibilityLabel={post.title} /> : null}

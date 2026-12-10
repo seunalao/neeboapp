@@ -115,7 +115,12 @@ insert into public.posts (id, kind, category, title, body, audience, approx_lat,
   values ('20000000-0000-0000-0000-000000000004', 'give', 'electronics', 'Standing fan', 'Works fine', 'nearby', 6.51, 3.38, true);
 -- An ask can't be a Neebo Hour drop, and nobody can change when a post appears.
 insert into public.posts (id, kind, category, title, audience, neebo_hour) values ('20000000-0000-0000-0000-000000000005', 'ask', 'item', 'Asks drop now', 'nearby', true);
-update public.posts set visible_from = now() - interval '1 day' where id = '20000000-0000-0000-0000-000000000004';
+do $$ begin
+  begin
+    update public.posts set visible_from = now() - interval '1 day' where id = '20000000-0000-0000-0000-000000000004';
+    raise exception 'FAIL: changed visible_from';
+  exception when insufficient_privilege then null; end;
+end $$;
 reset role;
 do $$ begin
   assert (select not neebo_hour from public.posts where id = '20000000-0000-0000-0000-000000000005'), 'asks are never held';

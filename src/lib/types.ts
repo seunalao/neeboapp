@@ -20,6 +20,8 @@ export type Profile = {
   longest_streak: number;
   last_active_day: string | null;
   points: number;
+  suspended_until: string | null;
+  suspension_reason: string | null;
 };
 
 export type Block = {

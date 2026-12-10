@@ -14,7 +14,7 @@ type NotificationsState = Counts & { refresh: () => Promise<void> };
 const NotificationsContext = createContext<NotificationsState>({ activity: 0, chats: 0, refresh: async () => {} });
 
 /** Mark notifications read. Pass a filter column and value, e.g. ('conversation_id', id). */
-export async function markRead(column: 'id' | 'conversation_id' | 'post_id', value: string) {
+export async function markRead(column: 'id' | 'conversation_id' | 'post_id' | 'kind', value: string) {
   await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq(column, value).is('read_at', null);
 }
 

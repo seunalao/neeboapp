@@ -20,6 +20,7 @@ export default function Me() {
   const [stats, setStats] = useState({ asks: 0, gives: 0, helped: 0 });
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
   const [isPro, setIsPro] = useState(false);
+  const [isStaff, setIsStaff] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -33,6 +34,8 @@ export default function Me() {
         setLedger((data as LedgerRow[]) ?? []);
         const { count: proCount } = await supabase.from('pro_profiles').select('user_id', { count: 'exact', head: true }).eq('user_id', userId);
         setIsPro((proCount ?? 0) > 0);
+        const { data: staff } = await supabase.rpc('is_staff');
+        setIsStaff(staff === true);
         const [asks, gives, helped] = await Promise.all([
           supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId).eq('kind', 'ask'),
           supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId).eq('kind', 'give'),
@@ -129,6 +132,9 @@ export default function Me() {
         <T>• Asks are never for cash. Asking for cash on a free item gets you banned.</T>
         <T>• Meet in public places and tell someone you trust where you’re going.</T>
       </Card>
+
+      <Button title="Help and support" icon="chatbubbles-outline" variant="secondary" onPress={() => router.push('/support')} />
+      {isStaff ? <Button title="Neebo team tools" icon="shield-checkmark-outline" variant="secondary" onPress={() => router.push('/staff')} /> : null}
 
       <Button title="Sign out" variant="quiet" onPress={signOut} />
     </Screen>

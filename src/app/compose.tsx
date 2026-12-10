@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { OnHoldNotice } from '@/components/on-hold';
 import { Button, Card, Chip, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
 import { fetchMyNeebos, useMyBlocks, type Neebo } from '@/lib/my-blocks';
@@ -95,6 +96,7 @@ export default function Compose() {
 
   return (
     <Screen edges={[]}>
+      <OnHoldNotice />
       <View style={styles.kindRow}>
         <Chip label="I need something" selected={kind === 'ask'} onPress={() => { setKind('ask'); setCategory(''); }} />
         <Chip label="I have something to give" selected={kind === 'give'} onPress={() => { setKind('give'); setCategory(''); }} />

@@ -47,6 +47,11 @@ export function friendlyError(error: unknown): string {
     invalid_rating: 'Pick between 1 and 5 stars.',
     cannot_start_chat: 'You can message pros, or neebos who share a Block with you.',
     cannot_chat_with_self: 'That’s you.',
+    account_suspended: 'Your account is on hold, so you can’t post or chat for now. Message the Neebo team from Me › Help and support.',
+    staff_only: 'Only the Neebo team can do that.',
+    cannot_suspend_self: 'You can’t put your own account on hold.',
+    no_post_to_hide: 'This report isn’t about a post.',
+    no_user_to_suspend: 'This report doesn’t name a person.',
   };
   for (const [code, text] of Object.entries(known)) {
     if (message.includes(code)) return text;

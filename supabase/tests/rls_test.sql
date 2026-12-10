@@ -128,10 +128,11 @@ do $$ begin
   assert (select status from public.responses limit 1) = 'chosen', 'response chosen';
 end $$;
 
--- Reports are write-only.
+-- Reporters see only their own reports (staff see all: see support_moderation_test.sql).
 insert into public.reports (post_id, reason) values ('20000000-0000-0000-0000-000000000001', 'spam');
 do $$ begin
-  assert (select count(*) from public.reports) = 0, 'reports are not readable by users';
+  assert (select count(*) from public.reports where reporter_id = auth.uid()) = 1, 'own report visible';
+  assert (select count(*) from public.reports where reporter_id <> auth.uid()) = 0, 'others'' reports hidden';
 end $$;
 
 -- Free plan Block limit (5).

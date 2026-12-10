@@ -5,6 +5,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NeeboHourCard, StreakRow } from '@/components/daily';
+import { OnHoldNotice } from '@/components/on-hold';
 import { PostCard } from '@/components/post-card';
 import { Button, Chip, Empty, T } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -70,6 +71,8 @@ export default function Home() {
                 ) : null}
               </Pressable>
             </View>
+
+            <OnHoldNotice />
 
             <View style={styles.actions}>
               <Button

@@ -86,6 +86,8 @@ function RootNavigator() {
         <Stack.Screen name="pros" options={{ title: 'Find a pro' }} />
         <Stack.Screen name="pro/[id]" options={{ title: '' }} />
         <Stack.Screen name="pro-edit" options={{ title: 'Your pro profile' }} />
+        <Stack.Screen name="support" options={{ title: 'Help and support' }} />
+        <Stack.Screen name="staff" options={{ title: 'Neebo team' }} />
       </Stack.Protected>
     </Stack>
   );
