@@ -34,7 +34,7 @@ Follow **README → Running it → 2. Set up Supabase, Option A**. In short:
    npm install
    npx supabase login
    npx supabase link          # pick the project you just created
-   npx supabase db push       # creates all the tables and security rules
+   npx supabase db push --remote   # creates all the tables and security rules
    ```
 3. Make yourself Neebo team staff after you first sign in (README step 5). This lets you see reports and answer testers in the support chat.
 
