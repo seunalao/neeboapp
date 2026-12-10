@@ -80,6 +80,9 @@ function RootNavigator() {
         <Stack.Screen name="report" options={{ presentation: 'modal', title: 'Report' }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
         <Stack.Screen name="activity" options={{ title: 'Activity' }} />
+        <Stack.Screen name="talk/[id]" options={{ title: 'Block chat' }} />
+        <Stack.Screen name="new-poll" options={{ presentation: 'modal', title: 'New poll' }} />
+        <Stack.Screen name="new-plan" options={{ presentation: 'modal', title: 'New plan' }} />
       </Stack.Protected>
     </Stack>
   );

@@ -57,3 +57,17 @@ export function dropLabel(at: Date = new Date()): string {
 export function isPendingDrop(visibleFrom: string | null | undefined, at: Date = new Date()): boolean {
   return !!visibleFrom && new Date(visibleFrom).getTime() > at.getTime();
 }
+
+/** "4:30pm", "16:30" or "4pm" → "16:30". */
+export function parseTime(input: string): string | null {
+  const m = input.trim().toLowerCase().replace(/\s+/g, '').match(/^(\d{1,2})(?::(\d{2}))?(am|pm)?$/);
+  if (!m) return null;
+  let hours = Number(m[1]);
+  const minutes = Number(m[2] ?? 0);
+  if (m[3]) {
+    if (hours < 1 || hours > 12) return null;
+    hours = (hours % 12) + (m[3] === 'pm' ? 12 : 0);
+  }
+  if (hours > 23 || minutes > 59) return null;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}

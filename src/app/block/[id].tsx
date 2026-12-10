@@ -87,8 +87,9 @@ export default function BlockScreen() {
             </T>
             <Button title="Invite neighbours" icon="share-social-outline" variant="secondary" onPress={invite} />
           </Card>
+          <Button title="Block chat, polls and plans" icon="chatbubbles-outline" onPress={() => router.push({ pathname: '/talk/[id]', params: { id } })} />
           <View style={styles.row}>
-            <Button title="Ask this Block" icon="hand-left-outline" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/compose', params: { kind: 'ask', blockId: id } })} />
+            <Button title="Ask this Block" icon="hand-left-outline" variant="secondary" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/compose', params: { kind: 'ask', blockId: id } })} />
             <Button title="Give" icon="gift-outline" variant="secondary" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/compose', params: { kind: 'give', blockId: id } })} />
           </View>
         </>

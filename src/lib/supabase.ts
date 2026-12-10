@@ -37,6 +37,10 @@ export function friendlyError(error: unknown): string {
     post_not_found: "This post isn't available any more.",
     cannot_respond_to_own_post: "That's your own post.",
     not_post_owner: 'Only the person who posted can choose.',
+    poll_closed: 'This poll has closed.',
+    invalid_option: 'That option isn’t in the poll.',
+    poll_not_found: 'This poll isn’t available any more.',
+    plan_not_found: 'This plan isn’t available any more.',
   };
   for (const [code, text] of Object.entries(known)) {
     if (message.includes(code)) return text;

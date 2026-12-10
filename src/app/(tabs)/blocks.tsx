@@ -16,6 +16,7 @@ export default function Blocks() {
   const { profile } = useAuth();
   const { blocks, loading, reload } = useMyBlocks();
   const [nearby, setNearby] = useState<Block[]>([]);
+  const [unread, setUnread] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
 
   const area = profile?.area_name?.trim();
@@ -28,6 +29,10 @@ export default function Blocks() {
   useFocusEffect(
     useCallback(() => {
       loadNearby();
+      supabase.rpc('block_unread_counts').then(({ data }) => {
+        const rows = (data ?? []) as { block_id: string; unread: number }[];
+        setUnread(Object.fromEntries(rows.map((r) => [r.block_id, Number(r.unread)])));
+      });
     }, [loadNearby]),
   );
 
@@ -63,6 +68,7 @@ export default function Blocks() {
         <Card key={b.id} onPress={() => router.push({ pathname: '/block/[id]', params: { id: b.id } })}>
           <T variant="heading">{b.name}</T>
           <View style={styles.tags}>
+            {unread[b.id] ? <Tag icon="chatbubble" label={`${unread[b.id] > 99 ? '99+' : unread[b.id]} new in chat`} tone="apricot" /> : null}
             <Tag label={kindLabel(b.kind)} />
             {b.area_name ? <Tag icon="location-outline" label={b.area_name} /> : null}
             {b.role === 'admin' ? <Tag icon="star-outline" label="Admin" tone="apricot" /> : null}

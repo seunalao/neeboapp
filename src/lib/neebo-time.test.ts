@@ -51,3 +51,17 @@ test('pending drops', () => {
   assert.equal(isPendingDrop('2026-12-10T11:00:00+01:00', now), false);
   assert.equal(isPendingDrop(null, now), false);
 });
+
+test('plan times', async () => {
+  const { parseTime } = await import('./neebo-time.ts');
+  assert.equal(parseTime('4:30pm'), '16:30');
+  assert.equal(parseTime('4 PM'), '16:00');
+  assert.equal(parseTime('12am'), '00:00');
+  assert.equal(parseTime('12pm'), '12:00');
+  assert.equal(parseTime('16:30'), '16:30');
+  assert.equal(parseTime('9'), '09:00');
+  assert.equal(parseTime('13pm'), null);
+  assert.equal(parseTime('25:00'), null);
+  assert.equal(parseTime('4:75'), null);
+  assert.equal(parseTime('soon'), null);
+});

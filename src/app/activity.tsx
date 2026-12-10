@@ -12,7 +12,7 @@ import { colors, space } from '@/theme';
 
 type Item = {
   id: string;
-  kind: 'response' | 'chosen' | 'new_ask' | 'message' | 'reward' | 'streak' | 'neebo_hour';
+  kind: 'response' | 'chosen' | 'new_ask' | 'message' | 'reward' | 'streak' | 'neebo_hour' | 'block';
   title: string;
   body: string | null;
   url: string;
@@ -28,6 +28,7 @@ const ICONS: Record<Item['kind'], IconName> = {
   reward: 'star-outline',
   streak: 'flame-outline',
   neebo_hour: 'gift-outline',
+  block: 'people-outline',
 };
 
 export default function Activity() {
