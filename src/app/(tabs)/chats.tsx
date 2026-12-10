@@ -112,6 +112,6 @@ export default function Chats() {
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: layout.gutter, paddingTop: space.lg, paddingBottom: space.xxl * 2, gap: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  list: { paddingHorizontal: layout.gutter, paddingTop: space.lg, paddingBottom: layout.tabBarSpace, gap: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
 });

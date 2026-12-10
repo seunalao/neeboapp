@@ -229,7 +229,7 @@ export function Loading() {
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  screenContent: { paddingHorizontal: layout.gutter, paddingTop: space.xl, gap: layout.section, paddingBottom: space.xxl * 2, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  screenContent: { paddingHorizontal: layout.gutter, paddingTop: space.xl, gap: layout.section, paddingBottom: layout.tabBarSpace, width: '100%', maxWidth: 640, alignSelf: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },

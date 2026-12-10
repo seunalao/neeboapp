@@ -124,7 +124,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: layout.gutter, paddingTop: space.xl, paddingBottom: space.xxl * 2, gap: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  list: { paddingHorizontal: layout.gutter, paddingTop: space.xl, paddingBottom: layout.tabBarSpace, gap: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   area: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   actions: { flexDirection: 'row', gap: space.md },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
