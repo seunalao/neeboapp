@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { unregisterPush } from './push';
 import { supabase } from './supabase';
 import type { Profile } from './types';
 
@@ -49,6 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshProfile = useCallback(() => loadProfile(session?.user.id), [loadProfile, session?.user.id]);
   const signOut = useCallback(async () => {
+    // Stop this phone receiving the account's pushes before the session goes away.
+    await unregisterPush().catch(() => {});
     await supabase.auth.signOut();
   }, []);
 

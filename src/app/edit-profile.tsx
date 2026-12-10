@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
-import { Button, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
+import { Button, Card, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
 import { getApproxLocation } from '@/lib/location';
 import { INTERESTS, ROLES, ROLES_WITH_TRADES, TRADES } from '@/lib/options';
+import { pushSupported, registerForPush } from '@/lib/push';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { colors, space } from '@/theme';
 
@@ -20,6 +21,9 @@ export default function EditProfile() {
   const [trades, setTrades] = useState<string[]>(profile?.trades ?? []);
   const [interests, setInterests] = useState<string[]>(profile?.interests ?? []);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [notifyPush, setNotifyPush] = useState(profile?.notify_push ?? true);
+  const [notifyEmail, setNotifyEmail] = useState(profile?.notify_email ?? false);
+  const [pushNote, setPushNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,6 +39,16 @@ export default function EditProfile() {
     if (loc.areaName) setArea(loc.areaName);
   }
 
+  async function togglePush(on: boolean) {
+    setNotifyPush(on);
+    setPushNote(null);
+    if (!on) return;
+    const status = await registerForPush();
+    if (status === 'denied') setPushNote('Notifications are blocked for Neebo. Turn them on in your phone’s Settings.');
+    else if (status === 'unsupported') setPushNote(pushSupported ? 'Push notifications need a real phone.' : 'Push notifications work in the phone app. Here you’ll see them in Activity.');
+    else if (status === 'not_configured' || status === 'error') setPushNote('We couldn’t set up notifications on this phone. Please try again later.');
+  }
+
   async function save() {
     setBusy(true);
     setError(null);
@@ -46,6 +60,8 @@ export default function EditProfile() {
         roles,
         trades: needsTrades ? trades : [],
         interests,
+        notify_push: notifyPush,
+        notify_email: notifyEmail,
         ...(coords ? { approx_lat: coords.lat, approx_lng: coords.lng } : {}),
       })
       .eq('id', userId);
@@ -78,8 +94,32 @@ export default function EditProfile() {
         <T variant="heading">What are you into?</T>
         <ChipGroup options={INTERESTS} selected={interests} onToggle={(v) => setInterests(toggle(interests, v))} />
       </View>
+      <View style={{ gap: space.sm }}>
+        <T variant="heading">Notifications</T>
+        <Card>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1 }}>
+              <T>Push notifications</T>
+              <T variant="label">Responses, messages, and asks you can help with</T>
+            </View>
+            <Switch accessibilityLabel="Push notifications" value={notifyPush} onValueChange={togglePush} trackColor={{ true: colors.teal }} />
+          </View>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1 }}>
+              <T>Email</T>
+              <T variant="label">Coming soon</T>
+            </View>
+            <Switch accessibilityLabel="Email" value={notifyEmail} onValueChange={setNotifyEmail} trackColor={{ true: colors.teal }} />
+          </View>
+        </Card>
+        {pushNote ? <T variant="label" style={{ color: colors.text }}>{pushNote}</T> : null}
+      </View>
       {error ? <T style={{ color: colors.danger }}>{error}</T> : null}
       <Button title="Save" onPress={save} loading={busy} disabled={!name.trim() || area.trim().length < 2} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: 52 },
+});

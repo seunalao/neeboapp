@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, Chip, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
 import { fetchMyNeebos, useMyBlocks, type Neebo } from '@/lib/my-blocks';
-import { ASK_CATEGORIES, GIVE_CATEGORIES } from '@/lib/options';
+import { ASK_CATEGORIES, GIVE_CATEGORIES, TRADES } from '@/lib/options';
 import { friendlyError, supabase } from '@/lib/supabase';
 import type { Audience, PostKind } from '@/lib/types';
 import { colors, radius, space } from '@/theme';
@@ -30,6 +30,7 @@ export default function Compose() {
 
   const [kind, setKind] = useState<PostKind>(params.kind === 'give' ? 'give' : 'ask');
   const [category, setCategory] = useState<string>('');
+  const [trade, setTrade] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
@@ -75,6 +76,7 @@ export default function Compose() {
         .insert({
           kind,
           category,
+          trade: kind === 'ask' && category === 'service' ? trade : null,
           title: title.trim(),
           body: body.trim() || null,
           photo_url: photoUrl,
@@ -106,6 +108,18 @@ export default function Compose() {
       <T variant="title">{kind === 'ask' ? 'What do you need today?' : 'Someone nearby might need this.'}</T>
 
       <ChipGroup options={categories} selected={[category]} onToggle={setCategory} />
+
+      {kind === 'ask' && category === 'service' ? (
+        <View style={{ gap: space.sm }}>
+          <T variant="heading">What kind of pro? (optional)</T>
+          <T variant="label">Pick one and we’ll alert matching pros near you.</T>
+          <ChipGroup
+            options={TRADES.filter((t) => t !== 'Other')}
+            selected={trade ? [trade] : []}
+            onToggle={(t) => setTrade(trade === t ? null : t)}
+          />
+        </View>
+      ) : null}
 
       <Field
         label={kind === 'ask' ? 'Your ask' : 'What are you giving away?'}

@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { SafetyNote, T } from '@/components/ui';
 import { useUserId } from '@/lib/auth';
+import { markRead as markNotificationsRead, useNotificationCounts } from '@/lib/notifications';
+import { setActiveConversation } from '@/lib/push';
 import { timeAgo } from '@/lib/location';
 import { friendlyError, supabase } from '@/lib/supabase';
 import type { Message } from '@/lib/types';
@@ -20,6 +22,7 @@ export default function Chat() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<FlatList<Message>>(null);
+  const { refresh: refreshCounts } = useNotificationCounts();
 
   useEffect(() => {
     let cancelled = false;
@@ -40,8 +43,10 @@ export default function Chat() {
 
     function markRead() {
       supabase.from('conversation_members').update({ last_read_at: new Date().toISOString() }).eq('conversation_id', id).eq('user_id', userId).then();
+      markNotificationsRead('conversation_id', id).then(refreshCounts);
     }
 
+    setActiveConversation(id);
     load();
 
     const channel = supabase
@@ -55,9 +60,10 @@ export default function Chat() {
 
     return () => {
       cancelled = true;
+      setActiveConversation(null);
       supabase.removeChannel(channel);
     };
-  }, [id, userId]);
+  }, [id, userId, refreshCounts]);
 
   async function send() {
     const body = draft.trim();

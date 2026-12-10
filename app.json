@@ -22,7 +22,10 @@
         "backgroundColor": "#F7F4EC",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
-      "permissions": ["ACCESS_COARSE_LOCATION"],
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -50,6 +53,14 @@
         {
           "photosPermission": "Add a photo of an item you want to pass on.",
           "cameraPermission": "Take a photo of an item you want to pass on."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#168C7A",
+          "defaultChannel": "default"
         }
       ]
     ],

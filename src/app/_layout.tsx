@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 
 import { Loading } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { NotificationsProvider } from '@/lib/notifications';
 import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -29,7 +30,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style="dark" />
-      <AuthProvider>{fontsLoaded ? <RootNavigator /> : null}</AuthProvider>
+      <AuthProvider>
+        <NotificationsProvider>{fontsLoaded ? <RootNavigator /> : null}</NotificationsProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
@@ -76,6 +79,7 @@ function RootNavigator() {
         <Stack.Screen name="block/join" options={{ presentation: 'modal', title: 'Join a Block' }} />
         <Stack.Screen name="report" options={{ presentation: 'modal', title: 'Report' }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
+        <Stack.Screen name="activity" options={{ title: 'Activity' }} />
       </Stack.Protected>
     </Stack>
   );

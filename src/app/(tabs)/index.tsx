@@ -1,14 +1,16 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PostCard } from '@/components/post-card';
 import { Button, Chip, Empty, T } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { useNotificationCounts } from '@/lib/notifications';
 import type { PostKind } from '@/lib/types';
 import { useFeed } from '@/lib/use-feed';
-import { colors, space } from '@/theme';
+import { colors, fonts, space } from '@/theme';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -21,6 +23,7 @@ export default function Home() {
   const { profile } = useAuth();
   const [kind, setKind] = useState<PostKind | null>(null);
   const { posts, loading, error, reload } = useFeed({ kind });
+  const { activity } = useNotificationCounts();
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -32,11 +35,26 @@ export default function Home() {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.teal} />}
         ListHeaderComponent={
           <View style={{ gap: space.lg }}>
-            <View style={{ gap: space.xs }}>
-              <T variant="label">{profile?.area_name ?? 'Your area'}</T>
-              <T variant="title">
-                {greeting()}, {profile?.display_name ?? 'neebo'}!
-              </T>
+            <View style={styles.header}>
+              <View style={{ gap: space.xs, flex: 1 }}>
+                <T variant="label">{profile?.area_name ?? 'Your area'}</T>
+                <T variant="title">
+                  {greeting()}, {profile?.display_name ?? 'neebo'}!
+                </T>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={activity > 0 ? `Activity, ${activity} new` : 'Activity'}
+                hitSlop={8}
+                onPress={() => router.push('/activity')}
+                style={styles.bell}>
+                <Ionicons name={activity > 0 ? 'notifications' : 'notifications-outline'} size={24} color={colors.navy} />
+                {activity > 0 ? (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{activity > 9 ? '9+' : activity}</Text>
+                  </View>
+                ) : null}
+              </Pressable>
             </View>
 
             <View style={styles.actions}>
@@ -80,5 +98,20 @@ export default function Home() {
 const styles = StyleSheet.create({
   list: { padding: space.lg, gap: space.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
   actions: { flexDirection: 'row', gap: space.md },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+    backgroundColor: colors.apricot,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontFamily: fonts.label, fontSize: 11, color: colors.navy },
   filters: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
 });

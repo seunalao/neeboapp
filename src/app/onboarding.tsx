@@ -5,6 +5,7 @@ import { Button, Card, ChipGroup, Field, SafetyNote, Screen, T } from '@/compone
 import { useAuth, useUserId } from '@/lib/auth';
 import { getApproxLocation } from '@/lib/location';
 import { INTERESTS, ROLES, ROLES_WITH_TRADES, TRADES } from '@/lib/options';
+import { registerForPush } from '@/lib/push';
 import { friendlyError, supabase } from '@/lib/supabase';
 import type { Block } from '@/lib/types';
 import { colors, space } from '@/theme';
@@ -85,6 +86,8 @@ export default function Onboarding() {
         const { error: err } = await supabase.rpc('join_block', { target_block: id });
         if (err) throw err;
       }
+      // Ask for notification permission here, right after they chose push, rather than out of the blue.
+      if (notifyPush) await registerForPush();
       if (inviteCode.trim()) {
         const { error: err } = await supabase.rpc('join_block', { code: inviteCode.trim() });
         if (err) throw err;

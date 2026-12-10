@@ -6,6 +6,7 @@ import { Alert, Platform, StyleSheet, View } from 'react-native';
 import { Button, Card, Empty, Field, Loading, SafetyNote, Screen, T, Tag } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
 import { describeDistance, distanceKm, timeAgo } from '@/lib/location';
+import { useNotificationCounts } from '@/lib/notifications';
 import { categoryLabel } from '@/lib/options';
 import { friendlyError, supabase } from '@/lib/supabase';
 import type { Audience, PostKind, PostStatus, Response } from '@/lib/types';
@@ -16,6 +17,7 @@ type PostDetail = {
   author_id: string;
   kind: PostKind;
   category: string;
+  trade: string | null;
   title: string;
   body: string | null;
   photo_url: string | null;
@@ -47,6 +49,7 @@ export default function PostScreen() {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { refresh: refreshCounts } = useNotificationCounts();
 
   const load = useCallback(async () => {
     const { data } = await supabase
@@ -65,7 +68,15 @@ export default function PostScreen() {
       .eq('post_id', id)
       .order('created_at');
     setResponses((rs as unknown as Response[]) ?? []);
-  }, [id]);
+    // Seeing the post clears its alerts (chat messages are cleared in the chat).
+    await supabase
+      .from('notifications')
+      .update({ read_at: new Date().toISOString() })
+      .eq('post_id', id)
+      .neq('kind', 'message')
+      .is('read_at', null);
+    refreshCounts();
+  }, [id, refreshCounts]);
 
   useFocusEffect(
     useCallback(() => {
@@ -120,6 +131,7 @@ export default function PostScreen() {
       <View style={styles.tags}>
         <Tag icon={post.kind === 'ask' ? 'hand-left-outline' : 'gift-outline'} label={post.kind === 'ask' ? 'Ask' : 'Give · free'} tone={post.kind === 'ask' ? 'sage' : 'apricot'} />
         <Tag label={categoryLabel(post.kind, post.category)} />
+        {post.trade ? <Tag icon="construct-outline" label={post.trade} /> : null}
         {post.status === 'matched' ? <Tag icon="checkmark-circle-outline" label="Matched" tone="navy" /> : null}
         {post.status === 'closed' ? <Tag icon="close-circle-outline" label="Closed" tone="navy" /> : null}
       </View>

@@ -4,6 +4,7 @@ import type { ColorValue } from 'react-native';
 import { Tabs } from 'expo-router/js-tabs';
 
 import type { IconName } from '@/components/ui';
+import { useNotificationCounts } from '@/lib/notifications';
 import { colors, fonts } from '@/theme';
 
 function icon(name: IconName) {
@@ -14,6 +15,7 @@ function icon(name: IconName) {
 }
 
 export default function TabsLayout() {
+  const { chats } = useNotificationCounts();
   return (
     <Tabs
       screenOptions={{
@@ -36,7 +38,15 @@ export default function TabsLayout() {
           },
         }}
       />
-      <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: icon('chatbubbles-outline') }} />
+      <Tabs.Screen
+        name="chats"
+        options={{
+          title: 'Chats',
+          tabBarIcon: icon('chatbubbles-outline'),
+          tabBarBadge: chats > 0 ? (chats > 9 ? '9+' : chats) : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.apricot, color: colors.navy, fontFamily: fonts.label },
+        }}
+      />
       <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: icon('person-circle-outline') }} />
     </Tabs>
   );
