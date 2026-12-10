@@ -94,6 +94,8 @@ assets/brand/       The approved logo references (raster)
 
 ## Running it
 
+> **Just want it on your phone, or your friends' phones?** Follow [docs/TEST-BUILDS.md](docs/TEST-BUILDS.md): TestFlight for iPhone, an install link for Android.
+
 ### 1. Install
 
 ```bash
@@ -135,7 +137,7 @@ The app works without this step: alerts still appear in Activity. To send real p
 1. Create an Expo account, then run `npx eas-cli@latest init`. This adds an EAS project ID to `app.json`, which the app needs to get a push token.
 2. Android: create a Firebase project, add an Android app with package `app.neebo`, and upload its FCM V1 service-account key with `npx eas-cli@latest credentials`. See [Expo's FCM guide](https://docs.expo.dev/push-notifications/fcm-credentials/).
 3. iOS: an Apple Developer account is needed. EAS creates the push key for you during the first build.
-4. Make a development build and install it on your phone: `npx eas-cli@latest build --profile development --platform android` (or `ios`). Expo Go can't receive remote pushes on Android.
+4. Make a test build and install it on your phone (see [docs/TEST-BUILDS.md](docs/TEST-BUILDS.md)). Expo Go can't receive remote pushes on Android.
 
 **Server side**
 

@@ -13,7 +13,8 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Neebo uses your approximate area to show asks and gives near you. Your exact location is never shared.",
         "NSPhotoLibraryUsageDescription": "Add a photo of an item you want to pass on.",
-        "NSCameraUsageDescription": "Take a photo of an item you want to pass on."
+        "NSCameraUsageDescription": "Take a photo of an item you want to pass on.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
