@@ -16,7 +16,8 @@
 -- Pay for them: a neebo asks for "a bill paid" with the bill's details; the neebo they choose to
 -- help pays it from the post. Neebo Points take up to ₦500 (and at most half) off a payment.
 
-alter type public.notification_kind add value if not exists 'pay';
+-- The 'pay' notification kind is added in 20261216500000_pay_notification_kind.sql: a new enum
+-- value can only be used once the migration that adds it has committed.
 
 alter table public.profiles add constraint profiles_points_not_negative check (points >= 0);
 
