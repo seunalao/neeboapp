@@ -1,20 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NeeboHourCard, StreakRow } from '@/components/daily';
 import { OnHoldNotice } from '@/components/on-hold';
 import { ActiveTripBanner } from '@/components/trip-banner';
 import { PostCard } from '@/components/post-card';
-import { Button, Chip, Empty, T } from '@/components/ui';
+import { Button, Card, Chip, Empty, T } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useNotificationCounts } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import type { PostKind } from '@/lib/types';
 import { useFeed } from '@/lib/use-feed';
 import { colors, fonts, layout, space } from '@/theme';
+
+type Filter = PostKind | 'market' | null;
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -25,8 +27,12 @@ function greeting(): string {
 
 export default function Home() {
   const { profile, refreshProfile } = useAuth();
-  const [kind, setKind] = useState<PostKind | null>(null);
-  const { posts, loading, error, reload } = useFeed({ kind });
+  // "Market" will hold sale posts. They stay out of "Everything", which is about giving and helping.
+  const [filter, setFilter] = useState<Filter>(null);
+  const market = filter === 'market';
+  const { posts, loading, error, reload } = useFeed({ kind: market ? null : filter });
+  const [giveOpen, setGiveOpen] = useState(false);
+  const [sellNudge, setSellNudge] = useState(false);
   const { activity } = useNotificationCounts();
   const [upcoming, setUpcoming] = useState(0);
 
@@ -43,11 +49,11 @@ export default function Home() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
       <FlatList
-        data={posts}
+        data={market ? [] : posts}
         keyExtractor={(p) => p.id}
         renderItem={({ item }) => <PostCard post={item} />}
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.teal} />}
+        refreshControl={<RefreshControl refreshing={!market && loading} onRefresh={reload} tintColor={colors.teal} />}
         ListHeaderComponent={
           <View style={{ gap: space.xl, paddingBottom: space.xs }}>
             <View style={styles.header}>
@@ -90,27 +96,66 @@ export default function Home() {
               />
               <Button
                 title="Give"
-                icon="gift-outline"
+                icon={giveOpen ? 'chevron-up' : 'gift-outline'}
                 variant="secondary"
-                style={{ flex: 1 }}
-                onPress={() => router.push({ pathname: '/compose', params: { kind: 'give' } })}
+                style={[{ flex: 1 }, giveOpen && { borderColor: colors.primary }]}
+                onPress={() => {
+                  setGiveOpen(!giveOpen);
+                  setSellNudge(false);
+                }}
               />
             </View>
 
+            {giveOpen ? (
+              <View style={styles.giveMenu}>
+                <View style={styles.actions}>
+                  <Button
+                    title="Give free"
+                    icon="gift-outline"
+                    variant="secondary"
+                    style={{ flex: 1 }}
+                    onPress={() => {
+                      setGiveOpen(false);
+                      router.push({ pathname: '/compose', params: { kind: 'give' } });
+                    }}
+                  />
+                  <Button title="Sell" icon="pricetag-outline" variant="secondary" style={{ flex: 1 }} onPress={() => setSellNudge(true)} />
+                </View>
+                {sellNudge ? (
+                  <Card tone="sage">
+                    <View style={styles.nudgeHead}>
+                      <Ionicons name="storefront-outline" size={22} color={colors.navy} />
+                      <T variant="heading" style={{ flex: 1 }}>
+                        Selling is coming soon
+                      </T>
+                    </View>
+                    <T>Soon you’ll be able to sell to neighbours in Market. Until then, you can give it away free and earn Neebo Points.</T>
+                  </Card>
+                ) : null}
+              </View>
+            ) : null}
+
             <Button title="Find a trusted pro nearby" icon="construct-outline" variant="quiet" onPress={() => router.push('/pros')} />
 
-            <NeeboHourCard upcoming={upcoming} onShowFreeStuff={() => setKind('give')} />
+            <NeeboHourCard upcoming={upcoming} onShowFreeStuff={() => setFilter('give')} />
 
-            <View style={styles.filters}>
-              <Chip label="Everything" selected={kind === null} onPress={() => setKind(null)} />
-              <Chip label="Asks" selected={kind === 'ask'} onPress={() => setKind('ask')} />
-              <Chip label="Free stuff" selected={kind === 'give'} onPress={() => setKind('give')} />
-            </View>
-            {error ? <T style={{ color: colors.danger }}>{error}</T> : null}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll} contentContainerStyle={styles.filters}>
+              <Chip label="Everything" selected={filter === null} onPress={() => setFilter(null)} />
+              <Chip label="Asks" selected={filter === 'ask'} onPress={() => setFilter('ask')} />
+              <Chip label="Free stuff" selected={filter === 'give'} onPress={() => setFilter('give')} />
+              <Chip label="Market" selected={market} onPress={() => setFilter('market')} />
+            </ScrollView>
+            {error && !market ? <T style={{ color: colors.danger }}>{error}</T> : null}
           </View>
         }
         ListEmptyComponent={
-          loading ? undefined : (
+          market ? (
+            <Empty
+              icon="storefront-outline"
+              title="Market is coming soon"
+              body="A place to buy and sell with neighbours. For now, Neebo is about asking, giving and helping each other."
+            />
+          ) : loading ? undefined : (
             <Empty
               icon="leaf-outline"
               title="It's quiet around here"
@@ -142,5 +187,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: { fontFamily: fonts.label, fontSize: 11, color: colors.onApricot },
-  filters: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
+  // The chips scroll sideways, running to the screen edges.
+  filterScroll: { marginHorizontal: -layout.gutter, flexGrow: 0 },
+  filters: { flexDirection: 'row', gap: space.sm, paddingHorizontal: layout.gutter },
+  giveMenu: { gap: space.md, marginTop: -space.md },
+  nudgeHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });
