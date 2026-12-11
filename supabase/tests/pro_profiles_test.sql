@@ -36,6 +36,13 @@ do $$ begin
   assert (select count(*) from public.find_pros('Plumbing', 6.52, 3.38)) = 1, 'nearby plumber found';
   assert (select round(distance_km::numeric) from public.find_pros('Plumbing', 6.52, 3.38)) = 1, 'about 1 km';
   assert (select count(*) from public.find_pros('Law', 6.52, 3.38)) = 0, 'trade filter';
+  -- Typed searches match the trade, business name, services or bio, ignoring case.
+  assert (select count(*) from public.find_pros(null, 6.52, 3.38, 20, 'plumb')) = 1, 'search by trade';
+  assert (select count(*) from public.find_pros(null, 6.52, 3.38, 20, 'WATER HEATER')) = 1, 'search by bio';
+  assert (select count(*) from public.find_pros(null, 6.52, 3.38, 20, 'ada fixes')) = 1, 'search by business name';
+  assert (select count(*) from public.find_pros(null, 6.52, 3.38, 20, 'photographer')) = 0, 'no match';
+  assert (select count(*) from public.find_pros(null, 6.52, 3.38, 20, '%')) = 0, '% is literal';
+  assert (select count(*) from public.find_pros(null, 6.52, 3.38, 20, '  ')) = 1, 'blank search shows everyone';
 end $$;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 do $$ begin

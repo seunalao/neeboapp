@@ -35,6 +35,9 @@ export const TRADES = [
   'Other',
 ];
 
+/** Trades someone can hire. Leaves out profile-only choices like governance and faith organisations. */
+export const PRO_TRADES = TRADES.filter((t) => !['Governance', 'Faith-based organisation', 'Other'].includes(t));
+
 // Roles that get asked "What do you do?"
 export const ROLES_WITH_TRADES = ['Artisan or technician', 'Professional', 'Business owner', 'Creative', 'NGO or faith worker'];
 

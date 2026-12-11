@@ -8,13 +8,14 @@ import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Button, Card, ChipGroup, Field, Loading, SafetyNote, Screen, T } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
-import { TRADES } from '@/lib/options';
+import { PRO_TRADES } from '@/lib/options';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { uploadPhoto } from '@/lib/upload';
 import { colors, radius, space } from '@/theme';
 
 const MAX_PHOTOS = 6;
-const TRADE_OPTIONS = TRADES.filter((t) => t !== 'Other');
+const OTHER = 'Other';
+const TRADE_OPTIONS = [...PRO_TRADES, OTHER];
 
 type Existing = {
   business_name: string | null;
@@ -32,6 +33,8 @@ export default function ProEdit() {
   const { profile, refreshProfile } = useAuth();
   const [existing, setExisting] = useState<Existing | null | undefined>(undefined);
   const [trade, setTrade] = useState<string | null>(null);
+  // A trade that isn't in the list, typed in after picking "Other".
+  const [ownTrade, setOwnTrade] = useState('');
   const [business, setBusiness] = useState('');
   const [bio, setBio] = useState('');
   const [services, setServices] = useState('');
@@ -51,7 +54,11 @@ export default function ProEdit() {
       .then(({ data }) => {
         const p = data as Existing | null;
         setExisting(p);
-        setTrade(p?.trade ?? profile?.trades?.find((t) => TRADE_OPTIONS.includes(t)) ?? null);
+        const current = p?.trade ?? profile?.trades?.find((t) => PRO_TRADES.includes(t)) ?? null;
+        if (current && !PRO_TRADES.includes(current)) {
+          setTrade(OTHER);
+          setOwnTrade(current);
+        } else setTrade(current);
         setBusiness(p?.business_name ?? '');
         setBio(p?.bio ?? '');
         setServices(p?.services ?? '');
@@ -79,14 +86,19 @@ export default function ProEdit() {
   }
 
   async function save() {
-    if (!trade) {
-      setError('Pick your main trade.');
+    const chosen = trade === OTHER ? ownTrade.trim() : trade;
+    if (!chosen) {
+      setError(trade === OTHER ? 'Type your trade.' : 'Pick your main trade.');
+      return;
+    }
+    if (chosen.length < 2) {
+      setError('Your trade needs at least 2 letters.');
       return;
     }
     setBusy(true);
     setError(null);
     const fields = {
-      trade,
+      trade: chosen,
       business_name: business.trim() || null,
       bio: bio.trim() || null,
       services: services.trim() || null,
@@ -97,11 +109,11 @@ export default function ProEdit() {
     const { error: err } = existing
       ? await supabase.from('pro_profiles').update(fields).eq('user_id', userId)
       : await supabase.from('pro_profiles').insert({ user_id: userId, ...fields });
-    if (!err && !profile?.trades?.includes(trade)) {
+    if (!err && !profile?.trades?.includes(chosen)) {
       // Keep the trade on the main profile so service asks for it reach this pro.
       await supabase
         .from('profiles')
-        .update({ trades: [...(profile?.trades ?? []), trade] })
+        .update({ trades: [...(profile?.trades ?? []), chosen] })
         .eq('id', userId);
       await refreshProfile();
     }
@@ -129,6 +141,17 @@ export default function ProEdit() {
         </T>
         <ChipGroup options={TRADE_OPTIONS} selected={trade ? [trade] : []} onToggle={setTrade} />
       </View>
+      {trade === OTHER ? (
+        <Field
+          label="Your trade"
+          value={ownTrade}
+          onChangeText={setOwnTrade}
+          maxLength={40}
+          autoCapitalize="words"
+          placeholder="e.g. Photographer, Painter, Event planner"
+          hint="Neighbours can find you by typing this under Others in Find a pro."
+        />
+      ) : null}
 
       <Field label="Business name (optional)" value={business} onChangeText={setBusiness} maxLength={80} placeholder="e.g. Tunde Fixes" />
       <Field
