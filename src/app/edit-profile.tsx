@@ -78,7 +78,8 @@ export default function EditProfile() {
       return;
     }
     await refreshProfile();
-    router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace('/me');
   }
 
   return (

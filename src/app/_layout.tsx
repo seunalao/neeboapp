@@ -1,10 +1,11 @@
 import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold } from '@expo-google-fonts/dm-sans';
 import { Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, useFonts } from '@expo-google-fonts/manrope';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, Pressable } from 'react-native';
 
 import { Button, Loading, Screen, T } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -62,14 +63,17 @@ function RootNavigator() {
 
   return (
     <Stack
-      screenOptions={{
+      screenOptions={({ route, navigation }) => ({
+        // After a web reload (e.g. changing the theme) a screen can be the only one in the stack,
+        // which leaves no back arrow. Show one anyway, going to where that screen lives.
+        headerLeft: navigation.canGoBack() ? undefined : () => <BackTo href={ME_SCREENS.includes(route.name) ? '/me' : '/'} />,
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.navy,
         headerTitleStyle: { fontFamily: fonts.heading },
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal',
         contentStyle: { backgroundColor: colors.background },
-      }}>
+      })}>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         <Stack.Screen name="verify" options={{ title: 'Enter your code' }} />
@@ -107,6 +111,22 @@ function RootNavigator() {
         <Stack.Screen name="pay/return" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
+  );
+}
+
+/** Screens opened from Me: their back arrow returns there. */
+const ME_SCREENS = ['settings', 'edit-profile', 'pro-edit', 'support', 'staff'];
+
+function BackTo({ href }: { href: '/me' | '/' }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Back"
+      hitSlop={12}
+      onPress={() => router.replace(href)}
+      style={{ paddingRight: 8 }}>
+      <Ionicons name="chevron-back" size={28} color={colors.navy} />
+    </Pressable>
   );
 }
 
