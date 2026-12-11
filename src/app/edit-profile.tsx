@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 
-import { CURRENCIES } from '@/lib/pay';
-import { Button, Card, Chip, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
+import { Button, ChipGroup, Field, SafetyNote, Screen, T } from '@/components/ui';
 import { useAuth, useUserId } from '@/lib/auth';
 import { getApproxLocation } from '@/lib/location';
 import { INTERESTS, ROLES, ROLES_WITH_TRADES, TRADES } from '@/lib/options';
-import { pushSupported, registerForPush } from '@/lib/push';
+import { EMAIL_PATTERN, loadMyEmail, saveMyEmail } from '@/lib/private-details';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { colors, space } from '@/theme';
 
@@ -22,12 +21,17 @@ export default function EditProfile() {
   const [trades, setTrades] = useState<string[]>(profile?.trades ?? []);
   const [interests, setInterests] = useState<string[]>(profile?.interests ?? []);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [notifyPush, setNotifyPush] = useState(profile?.notify_push ?? true);
-  const [notifyEmail, setNotifyEmail] = useState(profile?.notify_email ?? false);
-  const [currency, setCurrency] = useState<string | null>(profile?.display_currency ?? null);
-  const [pushNote, setPushNote] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [emailLoaded, setEmailLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadMyEmail().then((e) => {
+      setEmail(e ?? '');
+      setEmailLoaded(true);
+    });
+  }, []);
 
   const needsTrades = roles.some((r) => ROLES_WITH_TRADES.includes(r));
 
@@ -41,19 +45,22 @@ export default function EditProfile() {
     if (loc.areaName) setArea(loc.areaName);
   }
 
-  async function togglePush(on: boolean) {
-    setNotifyPush(on);
-    setPushNote(null);
-    if (!on) return;
-    const status = await registerForPush();
-    if (status === 'denied') setPushNote('Notifications are blocked for Neebo. Turn them on in your phone’s Settings.');
-    else if (status === 'unsupported') setPushNote(pushSupported ? 'Push notifications need a real phone.' : 'Push notifications work in the phone app. Here you’ll see them in Activity.');
-    else if (status === 'not_configured' || status === 'error') setPushNote('We couldn’t set up notifications on this phone. Please try again later.');
-  }
-
   async function save() {
+    const cleanEmail = email.trim();
+    if (cleanEmail && !EMAIL_PATTERN.test(cleanEmail)) {
+      setError('That email doesn’t look right. Check it and try again.');
+      return;
+    }
     setBusy(true);
     setError(null);
+    if (emailLoaded) {
+      const { error: emailErr } = await saveMyEmail(userId, cleanEmail || null);
+      if (emailErr) {
+        setBusy(false);
+        setError(friendlyError(emailErr));
+        return;
+      }
+    }
     const { error: err } = await supabase
       .from('profiles')
       .update({
@@ -62,9 +69,6 @@ export default function EditProfile() {
         roles,
         trades: needsTrades ? trades : [],
         interests,
-        notify_push: notifyPush,
-        notify_email: notifyEmail,
-        display_currency: currency,
         ...(coords ? { approx_lat: coords.lat, approx_lng: coords.lng } : {}),
       })
       .eq('id', userId);
@@ -80,6 +84,18 @@ export default function EditProfile() {
   return (
     <Screen edges={[]}>
       <Field label="Name" value={name} onChangeText={setName} maxLength={60} />
+      <Field
+        label="Email (optional)"
+        hint="Only you can see it. We’ll use it for email updates when they arrive."
+        value={email}
+        onChangeText={setEmail}
+        editable={emailLoaded}
+        placeholder={emailLoaded ? 'you@example.com' : 'Loading…'}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        maxLength={254}
+      />
       <Field label="Area" value={area} onChangeText={setArea} maxLength={80} />
       <Button title={coords ? 'Approximate location updated' : 'Update my approximate location'} icon="navigate-outline" variant="secondary" onPress={relocate} />
       <SafetyNote>Neebos only see your rough area, never your address.</SafetyNote>
@@ -97,43 +113,9 @@ export default function EditProfile() {
         <T variant="heading">What are you into?</T>
         <ChipGroup options={INTERESTS} selected={interests} onToggle={(v) => setInterests(toggle(interests, v))} />
       </View>
-      <View style={{ gap: space.sm }}>
-        <T variant="heading">Notifications</T>
-        <Card>
-          <View style={styles.switchRow}>
-            <View style={{ flex: 1 }}>
-              <T>Push notifications</T>
-              <T variant="label">Responses, messages, and asks you can help with</T>
-            </View>
-            <Switch accessibilityLabel="Push notifications" value={notifyPush} onValueChange={togglePush} trackColor={{ true: colors.teal }} />
-          </View>
-          <View style={styles.switchRow}>
-            <View style={{ flex: 1 }}>
-              <T>Email</T>
-              <T variant="label">Coming soon</T>
-            </View>
-            <Switch accessibilityLabel="Email" value={notifyEmail} onValueChange={setNotifyEmail} trackColor={{ true: colors.teal }} />
-          </View>
-        </Card>
-        {pushNote ? <T variant="label" style={{ color: colors.text }}>{pushNote}</T> : null}
-      </View>
-      <View style={{ gap: space.sm }}>
-        <T variant="heading">Also show prices in</T>
-        <T variant="label">For neebos abroad. Pay shows a rough price next to the naira amount; you’re still charged in naira.</T>
-        <View style={styles.chips}>
-          <Chip label="Naira only" selected={!currency} onPress={() => setCurrency(null)} />
-          {CURRENCIES.map((c) => (
-            <Chip key={c.code} label={`${c.symbol} ${c.code}`} selected={currency === c.code} onPress={() => setCurrency(c.code)} />
-          ))}
-        </View>
-      </View>
       {error ? <T style={{ color: colors.danger }}>{error}</T> : null}
       <Button title="Save" onPress={save} loading={busy} disabled={!name.trim() || area.trim().length < 2} />
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: 52 },
-});

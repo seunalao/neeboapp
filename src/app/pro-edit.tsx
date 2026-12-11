@@ -178,7 +178,7 @@ export default function ProEdit() {
                 hitSlop={8}
                 style={styles.remove}
                 onPress={() => setPhotos((list) => list.filter((u) => u !== url))}>
-                <Ionicons name="close" size={16} color={colors.white} />
+                <Ionicons name="close" size={16} color={colors.surface} />
               </Pressable>
             </View>
           ))}

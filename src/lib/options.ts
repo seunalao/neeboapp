@@ -7,6 +7,7 @@ export const ROLES = [
   'Professional',
   'Business owner',
   'Creative',
+  'NGO or faith worker',
   'Other',
 ];
 
@@ -25,12 +26,17 @@ export const TRADES = [
   'Tech',
   'Tutoring',
   'Commerce',
+  'Trading',
+  'Food business',
   'Health',
+  'NGO',
+  'Governance',
+  'Faith-based organisation',
   'Other',
 ];
 
 // Roles that get asked "What do you do?"
-export const ROLES_WITH_TRADES = ['Artisan or technician', 'Professional', 'Business owner', 'Creative'];
+export const ROLES_WITH_TRADES = ['Artisan or technician', 'Professional', 'Business owner', 'Creative', 'NGO or faith worker'];
 
 export const INTERESTS = [
   'Sports',
@@ -46,6 +52,8 @@ export const INTERESTS = [
   'Nightlife',
   'Entertainment',
   'Fitness',
+  'Governance',
+  'Volunteering',
   'Other',
 ];
 

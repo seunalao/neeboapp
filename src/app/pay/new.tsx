@@ -251,8 +251,8 @@ function Order({ params }: { params: Params }) {
                   accessibilityState={{ checked: planCode === p.code }}
                   onPress={() => setPlanCode(p.code)}
                   style={[styles.plan, planCode === p.code && styles.planOn]}>
-                  <T style={{ flex: 1, color: planCode === p.code ? colors.white : colors.text }}>{p.name}</T>
-                  <T style={{ fontFamily: fonts.label, color: planCode === p.code ? colors.white : colors.text }}>{naira(p.amount)}</T>
+                  <T style={{ flex: 1, color: planCode === p.code ? colors.onPrimary : colors.text }}>{p.name}</T>
+                  <T style={{ fontFamily: fonts.label, color: planCode === p.code ? colors.onPrimary : colors.text }}>{naira(p.amount)}</T>
                 </Pressable>
               ))}
             </View>

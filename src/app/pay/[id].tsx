@@ -67,7 +67,7 @@ export default function PaymentScreen() {
           <Ionicons
             name={p.status === 'delivered' ? 'checkmark' : status.done ? 'receipt-outline' : 'time-outline'}
             size={30}
-            color={p.status === 'delivered' ? colors.white : colors.navy}
+            color={p.status === 'delivered' ? colors.onPrimary : colors.navy}
           />
         </View>
         <T variant="title" style={{ textAlign: 'center' }}>

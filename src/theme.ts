@@ -2,13 +2,29 @@
 // Cream canvas, Navy for structure and text, Teal for the one primary action,
 // Sage for grouped content, Apricot sparingly for rewards and celebration.
 
-export const colors = {
+import { Appearance } from 'react-native';
+
+import { readThemePref } from '@/lib/theme-pref';
+
+/** The fixed brand palette. Share cards and the logo always use it, whatever the theme. */
+export const brand = {
   navy: '#172B3A',
   teal: '#168C7A',
   sage: '#DCE9DF',
   apricot: '#F2A66F',
+  apricotTint: '#FBE3D1',
   cream: '#F7F4EC',
   white: '#FFFFFF',
+} as const;
+
+const light = {
+  navy: '#172B3A', // ink for icons and strong labels
+  teal: '#168C7A',
+  sage: '#DCE9DF', // grouped content
+  apricot: '#F2A66F',
+  apricotTint: '#FBE3D1',
+  cream: '#F7F4EC',
+  white: '#FFFFFF', // raised surfaces: cards, inputs, chips
 
   // Semantic UI tokens derived from the palette (no new brand colours).
   text: '#172B3A',
@@ -23,7 +39,43 @@ export const colors = {
   // Teal text on cream is under 4.5:1 at small sizes, so links and small labels use this darker teal.
   tealText: '#0F6B5D',
   danger: '#A23B2A',
-} as const;
+  /** Text and icons on filled teal (primary) surfaces. */
+  onPrimary: '#FFFFFF',
+  onPrimaryMuted: 'rgba(255, 255, 255, 0.8)',
+  /** Text on apricot badges. */
+  onApricot: '#172B3A',
+};
+
+// Dark: deep navy canvas, light ink, muted sage and apricot tints. Same token names, so screens
+// need no changes; "navy" and "white" become the ink and surface roles they play.
+const dark: typeof light = {
+  navy: '#E6ECF0',
+  teal: '#2FA892',
+  sage: '#1E3832',
+  apricot: '#F2A66F',
+  apricotTint: '#45311F',
+  cream: '#0E1A23',
+  white: '#172631',
+
+  text: '#E6ECF0',
+  textMuted: '#A3B1BC',
+  border: '#2A3B48',
+  surface: '#172631',
+  background: '#0E1A23',
+  primary: '#14826F',
+  primaryPressed: '#0F6B5D',
+  tealText: '#5CCBB6',
+  danger: '#F08C78',
+  onPrimary: '#FFFFFF',
+  onPrimaryMuted: 'rgba(255, 255, 255, 0.8)',
+  onApricot: '#172B3A',
+};
+
+const pref = readThemePref();
+/** Picked once as the app starts; changing the setting reloads the app. */
+export const isDark = pref === 'dark' || (pref === 'system' && Appearance.getColorScheme() === 'dark');
+
+export const colors = isDark ? dark : light;
 
 export const fonts = {
   display: 'Manrope_800ExtraBold',

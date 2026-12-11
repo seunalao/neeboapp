@@ -8,7 +8,7 @@ import { neeboHourState, streakStatus } from '@/lib/neebo-time';
 import type { Profile } from '@/lib/types';
 import { colors, radius, space } from '@/theme';
 
-export const APRICOT_TINT = '#FBE3D1';
+export const APRICOT_TINT = colors.apricotTint;
 
 export function StreakRow({ profile }: { profile: Profile | null }) {
   const { days, doneToday } = streakStatus(profile);

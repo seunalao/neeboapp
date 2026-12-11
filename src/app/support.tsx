@@ -129,8 +129,8 @@ export default function Support() {
                     {item.from_staff ? 'Neebo team' : (params.name ?? 'Neebo user')}
                   </T>
                 ) : null}
-                <T style={mine ? { color: colors.white } : undefined}>{item.body}</T>
-                <T variant="label" style={[{ fontSize: 11 }, mine && { color: colors.sage }]}>
+                <T style={mine ? { color: colors.onPrimary } : undefined}>{item.body}</T>
+                <T variant="label" style={[{ fontSize: 11 }, mine && { color: colors.onPrimaryMuted }]}>
                   {timeAgo(item.created_at)}
                 </T>
               </View>
@@ -150,7 +150,7 @@ export default function Support() {
             maxLength={2000}
           />
           <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={send} style={styles.send} disabled={!draft.trim()}>
-            <Ionicons name="send" size={20} color={colors.white} />
+            <Ionicons name="send" size={20} color={colors.onPrimary} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>

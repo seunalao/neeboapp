@@ -1,20 +1,29 @@
 import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold } from '@expo-google-fonts/dm-sans';
 import { Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, useFonts } from '@expo-google-fonts/manrope';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { Button, Loading, Screen, T } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { NotificationsProvider } from '@/lib/notifications';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, isDark } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
+// The web page behind the app (seen when you over-scroll) and the browser bar follow the theme.
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  document.documentElement.style.backgroundColor = colors.background;
+  document.body.style.backgroundColor = colors.background;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors.background);
+}
+
+const base = isDark ? DarkTheme : DefaultTheme;
 const theme = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: colors.background, primary: colors.teal, text: colors.navy, card: colors.background },
+  ...base,
+  colors: { ...base.colors, background: colors.background, primary: colors.teal, text: colors.navy, card: colors.background },
 };
 
 export default function RootLayout() {
@@ -29,7 +38,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={theme}>
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <AuthProvider>
         <NotificationsProvider>{fontsLoaded ? <RootNavigator /> : null}</NotificationsProvider>
       </AuthProvider>
@@ -80,6 +89,7 @@ function RootNavigator() {
         <Stack.Screen name="block/join" options={{ presentation: 'modal', title: 'Join a Block' }} />
         <Stack.Screen name="report" options={{ presentation: 'modal', title: 'Report' }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="activity" options={{ title: 'Activity' }} />
         <Stack.Screen name="talk/[id]" options={{ title: 'Block chat' }} />
         <Stack.Screen name="new-poll" options={{ presentation: 'modal', title: 'New poll' }} />

@@ -8,3 +8,11 @@ export function normalisePhone(input: string): string | null {
   if (/^234[789][01]\d{8}$/.test(digits)) return `+${digits}`;
   return null;
 }
+
+/** Shows a stored number (e.g. 2348031234567) the way people write it: +234 803 123 4567. */
+export function formatPhone(stored: string | null | undefined): string | null {
+  if (!stored) return null;
+  const digits = stored.replace(/\D/g, '');
+  if (/^234\d{10}$/.test(digits)) return `+234 ${digits.slice(3, 6)} ${digits.slice(6, 9)} ${digits.slice(9)}`;
+  return `+${digits}`;
+}

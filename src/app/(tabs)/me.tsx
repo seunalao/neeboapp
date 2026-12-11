@@ -6,7 +6,10 @@ import { StyleSheet, View } from 'react-native';
 import { APRICOT_TINT } from '@/components/daily';
 
 import { Button, Card, Screen, T, Tag } from '@/components/ui';
+import type { IconName } from '@/components/ui';
 import { BUILD_LABEL } from '@/lib/build';
+import { formatPhone } from '@/lib/phone';
+import { useMyEmail } from '@/lib/private-details';
 import { useAuth, useUserId } from '@/lib/auth';
 import { BADGE_GOALS, BADGES, useTrustBadges } from '@/lib/badges';
 import { timeAgo } from '@/lib/location';
@@ -17,12 +20,12 @@ import { colors, fonts, radius, space } from '@/theme';
 type LedgerRow = { id: string; amount: number; note: string | null; created_at: string };
 
 export default function Me() {
-  const { profile, signOut, refreshProfile } = useAuth();
+  const { profile, session, signOut, refreshProfile } = useAuth();
+  const email = useMyEmail();
   const userId = useUserId();
   const [stats, setStats] = useState({ asks: 0, gives: 0, helped: 0 });
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
   const [isPro, setIsPro] = useState(false);
-  const [isStaff, setIsStaff] = useState(false);
   const myBadges = useTrustBadges([userId])[userId] ?? [];
 
   useFocusEffect(
@@ -37,8 +40,6 @@ export default function Me() {
         setLedger((data as LedgerRow[]) ?? []);
         const { count: proCount } = await supabase.from('pro_profiles').select('user_id', { count: 'exact', head: true }).eq('user_id', userId);
         setIsPro((proCount ?? 0) > 0);
-        const { data: staff } = await supabase.rpc('is_staff');
-        setIsStaff(staff === true);
         const [asks, gives, helped] = await Promise.all([
           supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId).eq('kind', 'ask'),
           supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId).eq('kind', 'give'),
@@ -55,7 +56,46 @@ export default function Me() {
   return (
     <Screen>
       <T variant="title">{profile.display_name}</T>
-      {profile.area_name ? <T variant="label">{profile.area_name}</T> : null}
+
+      <Card>
+        <View style={styles.detailsHead}>
+          <T variant="heading">Your details</T>
+          <Button title="Edit" icon="create-outline" variant="quiet" onPress={() => router.push('/edit-profile')} style={styles.editButton} />
+        </View>
+        <Detail icon="call-outline" label="Phone" value={formatPhone(session?.user.phone) ?? 'Not set'} />
+        <Detail
+          icon="mail-outline"
+          label="Email"
+          value={email === undefined ? '…' : (email ?? 'Not added yet')}
+          muted={!email}
+        />
+        <Detail icon="location-outline" label="Area" value={profile.area_name ?? 'Not set'} />
+        {profile.roles.length || profile.trades.length ? (
+          <View style={{ gap: space.xs }}>
+            <T variant="label">Who you are</T>
+            <View style={styles.tags}>
+              {profile.roles.map((r) => (
+                <Tag key={r} label={r} />
+              ))}
+              {profile.trades.map((t) => (
+                <Tag key={t} label={t} tone="apricot" />
+              ))}
+            </View>
+          </View>
+        ) : null}
+        {profile.interests.length ? (
+          <View style={{ gap: space.xs }}>
+            <T variant="label">Into</T>
+            <View style={styles.tags}>
+              {profile.interests.map((i) => (
+                <Tag key={i} label={i} />
+              ))}
+            </View>
+          </View>
+        ) : null}
+        <T variant="label">Your phone number and email are only shown to you.</T>
+      </Card>
+
 
       <View style={styles.stats}>
         <View style={[styles.highlight, { backgroundColor: APRICOT_TINT }]}>
@@ -127,18 +167,6 @@ export default function Me() {
         <Stat value={stats.helped} label="Times you neebed" />
       </View>
 
-      {profile.roles.length ? (
-        <View style={styles.tags}>
-          {profile.roles.map((r) => (
-            <Tag key={r} label={r} />
-          ))}
-          {profile.trades.map((t) => (
-            <Tag key={t} label={t} tone="apricot" />
-          ))}
-        </View>
-      ) : null}
-
-      <Button title="Edit profile" icon="create-outline" variant="secondary" onPress={() => router.push('/edit-profile')} />
       {isPro ? (
         <Button title="View my pro page" icon="construct-outline" variant="secondary" onPress={() => router.push({ pathname: '/pro/[id]', params: { id: userId } })} />
       ) : (
@@ -158,14 +186,24 @@ export default function Me() {
         <T>• Meet in public places and tell someone you trust where you’re going.</T>
       </Card>
 
-      <Button title="Help and support" icon="chatbubbles-outline" variant="secondary" onPress={() => router.push('/support')} />
-      {isStaff ? <Button title="Neebo team tools" icon="shield-checkmark-outline" variant="secondary" onPress={() => router.push('/staff')} /> : null}
-
+      <Button title="Settings" icon="settings-outline" variant="secondary" onPress={() => router.push('/settings')} />
       <Button title="Sign out" variant="quiet" onPress={signOut} />
       <T variant="label" style={{ textAlign: 'center' }}>
         Neebo {BUILD_LABEL}
       </T>
     </Screen>
+  );
+}
+
+function Detail({ icon, label, value, muted }: { icon: IconName; label: string; value: string; muted?: boolean }) {
+  return (
+    <View style={styles.detail}>
+      <Ionicons name={icon} size={20} color={colors.navy} />
+      <View style={{ flex: 1 }}>
+        <T variant="label">{label}</T>
+        <T style={muted ? { color: colors.textMuted } : undefined}>{value}</T>
+      </View>
+    </View>
   );
 }
 
@@ -186,5 +224,8 @@ const styles = StyleSheet.create({
   highlight: { flex: 1, alignItems: 'center', gap: 2, padding: space.lg, borderRadius: radius.lg },
   ledgerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  detailsHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  editButton: { minHeight: 36, paddingHorizontal: space.sm },
+  detail: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });
 

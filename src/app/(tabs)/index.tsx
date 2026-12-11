@@ -141,6 +141,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontFamily: fonts.label, fontSize: 11, color: colors.navy },
+  badgeText: { fontFamily: fonts.label, fontSize: 11, color: colors.onApricot },
   filters: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
 });

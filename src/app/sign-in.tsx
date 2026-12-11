@@ -6,7 +6,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { Button, Field, SafetyNote, Screen, T } from '@/components/ui';
 import { normalisePhone } from '@/lib/phone';
 import { friendlyError, isConfigured, supabase } from '@/lib/supabase';
-import { colors, space } from '@/theme';
+import { brand, colors, space } from '@/theme';
 
 export default function SignIn() {
   const [phone, setPhone] = useState('');
@@ -72,5 +72,5 @@ export default function SignIn() {
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.lg, marginBottom: space.lg },
   // Full lockup stays above the 160 px minimum from the guidelines.
-  logo: { width: 200, height: 216, backgroundColor: colors.cream },
+  logo: { width: 200, height: 216, backgroundColor: brand.cream },
 });

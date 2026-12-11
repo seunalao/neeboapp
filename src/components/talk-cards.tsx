@@ -134,7 +134,7 @@ export function PlanCard({ plan, myId, onRsvp }: { plan: Plan; myId: string; onR
               accessibilityState={{ checked: mine === s }}
               onPress={() => onRsvp(s)}
               style={[styles.rsvp, mine === s && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
-              <T variant="label" style={{ color: mine === s ? colors.white : colors.navy }}>
+              <T variant="label" style={{ color: mine === s ? colors.onPrimary : colors.navy }}>
                 {mine === s ? '✓ ' : ''}
                 {RSVP_LABELS[s]}
               </T>

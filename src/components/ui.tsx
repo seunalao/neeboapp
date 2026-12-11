@@ -86,7 +86,7 @@ export function Button({
 }) {
   const isDisabled = disabled || loading;
   const fg =
-    variant === 'primary' ? colors.white : variant === 'danger' ? colors.danger : variant === 'quiet' ? colors.tealText : colors.navy;
+    variant === 'primary' ? colors.onPrimary : variant === 'danger' ? colors.danger : variant === 'quiet' ? colors.tealText : colors.navy;
   return (
     <Pressable
       accessibilityRole="button"
@@ -139,8 +139,8 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
       accessibilityState={{ checked: selected }}
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}>
-      {selected ? <Ionicons name="checkmark" size={14} color={colors.white} /> : null}
-      <Text style={[styles.chipText, selected && { color: colors.white }]}>{label}</Text>
+      {selected ? <Ionicons name="checkmark" size={14} color={colors.onPrimary} /> : null}
+      <Text style={[styles.chipText, selected && { color: colors.onPrimary }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -187,8 +187,8 @@ export function Card({
 
 /** A label that never relies on colour alone: it always carries an icon and words. */
 export function Tag({ icon, label, tone = 'sage' }: { icon?: IconName; label: string; tone?: 'sage' | 'apricot' | 'navy' }) {
-  const bg = tone === 'apricot' ? '#FBE3D1' : tone === 'navy' ? colors.navy : colors.sage;
-  const fg = tone === 'navy' ? colors.white : colors.navy;
+  const bg = tone === 'apricot' ? colors.apricotTint : tone === 'navy' ? colors.navy : colors.sage;
+  const fg = tone === 'navy' ? colors.surface : colors.navy;
   return (
     <View style={[styles.tag, { backgroundColor: bg }]}>
       {icon ? <Ionicons name={icon} size={12} color={fg} /> : null}

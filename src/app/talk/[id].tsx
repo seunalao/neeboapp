@@ -206,8 +206,8 @@ export default function BlockTalk() {
                     {who}
                   </T>
                 ) : null}
-                <T style={mine ? { color: colors.white } : undefined}>{item.body}</T>
-                <T variant="label" style={[{ fontSize: 11 }, mine && { color: colors.sage }]}>
+                <T style={mine ? { color: colors.onPrimary } : undefined}>{item.body}</T>
+                <T variant="label" style={[{ fontSize: 11 }, mine && { color: colors.onPrimaryMuted }]}>
                   {timeAgo(item.created_at)}
                 </T>
               </Pressable>
@@ -247,7 +247,7 @@ export default function BlockTalk() {
             maxLength={2000}
           />
           <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={send} style={styles.send} disabled={!draft.trim()}>
-            <Ionicons name="send" size={20} color={colors.white} />
+            <Ionicons name="send" size={20} color={colors.onPrimary} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>

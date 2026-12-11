@@ -5,9 +5,11 @@ import { Image } from 'expo-image';
 import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { APRICOT_TINT } from '@/components/daily';
 import type { IconName } from '@/components/ui';
-import { colors, fonts, radius } from '@/theme';
+import { brand, fonts, radius } from '@/theme';
+
+// Share cards are images for WhatsApp, so they always use the light brand palette.
+const colors = { ...brand, primary: '#14826F', tealText: '#0F6B5D', textMuted: '#4A5B68' };
 
 export const CARD_WIDTH = 360;
 export const CARD_HEIGHT = 640;
@@ -23,7 +25,7 @@ export type ShareCardData =
 
 const LOOK: Record<ShareCardData['type'], { panel: string; ink: string; icon: IconName; eyebrow: string }> = {
   ask: { panel: colors.primary, ink: colors.white, icon: 'hand-left-outline', eyebrow: 'A neighbour needs a hand' },
-  give: { panel: APRICOT_TINT, ink: colors.navy, icon: 'gift-outline', eyebrow: 'Free to a good neighbour' },
+  give: { panel: brand.apricotTint, ink: colors.navy, icon: 'gift-outline', eyebrow: 'Free to a good neighbour' },
   block: { panel: colors.sage, ink: colors.navy, icon: 'people-outline', eyebrow: 'Join our Block on Neebo' },
   streak: { panel: colors.navy, ink: colors.white, icon: 'flame', eyebrow: 'Neebo streak' },
 };

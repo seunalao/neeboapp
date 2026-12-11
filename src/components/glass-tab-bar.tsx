@@ -5,7 +5,12 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts } from '@/theme';
+import { colors, fonts, isDark } from '@/theme';
+
+// Frosting, rim, highlight and active pill for each theme.
+const GLASS = isDark
+  ? { tint: 'systemUltraThinMaterialDark' as const, wash: 'rgba(23, 38, 49, 0.35)', edge: 'rgba(255, 255, 255, 0.12)', shine: 'rgba(255, 255, 255, 0.10)', pill: 'rgba(255, 255, 255, 0.14)', pillEdge: 'rgba(255, 255, 255, 0.18)', shadow: 'rgba(0, 0, 0, 0.45)' }
+  : { tint: 'systemUltraThinMaterialLight' as const, wash: 'rgba(255, 255, 255, 0.14)', edge: 'rgba(255, 255, 255, 0.75)', shine: 'rgba(255, 255, 255, 0.9)', pill: 'rgba(255, 255, 255, 0.72)', pillEdge: 'rgba(255, 255, 255, 0.95)', shadow: 'rgba(23, 43, 58, 0.18)' };
 
 /** Height of the bar itself. */
 export const GLASS_TAB_BAR_HEIGHT = 68;
@@ -24,7 +29,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Bott
         <View style={styles.bar}>
           <BlurView
             intensity={Platform.OS === 'android' ? 40 : 30}
-            tint="systemUltraThinMaterialLight"
+            tint={GLASS.tint}
             blurMethod="dimezisBlurViewSdk31Plus"
             style={StyleSheet.absoluteFill}
           />
@@ -80,7 +85,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 560,
     borderRadius: GLASS_TAB_BAR_HEIGHT / 2,
-    boxShadow: '0 10px 30px rgba(23, 43, 58, 0.18)',
+    boxShadow: `0 10px 30px ${GLASS.shadow}`,
   },
   bar: {
     height: GLASS_TAB_BAR_HEIGHT,
@@ -88,11 +93,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     // The bright rim and inner highlight that make it read as glass.
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.75)',
-    boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(23, 43, 58, 0.06)',
+    borderColor: GLASS.edge,
+    boxShadow: `inset 0 1px 1px ${GLASS.shine}, inset 0 -1px 2px rgba(23, 43, 58, 0.06)`,
   },
   // A faint wash: the content behind stays visible, just blurred.
-  tintLayer: { backgroundColor: 'rgba(255, 255, 255, 0.14)' },
+  tintLayer: { backgroundColor: GLASS.wash },
   row: { flex: 1, flexDirection: 'row', alignItems: 'stretch', padding: 5 },
   item: { flex: 1 },
   pill: {
@@ -104,9 +109,9 @@ const styles = StyleSheet.create({
   },
   // The current tab sits on a raised, brighter piece of glass.
   pillOn: {
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+    backgroundColor: GLASS.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.95)',
+    borderColor: GLASS.pillEdge,
     boxShadow: '0 2px 8px rgba(23, 43, 58, 0.12)',
   },
   label: { fontFamily: fonts.label, fontSize: 12, lineHeight: 15 },
@@ -122,5 +127,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontFamily: fonts.label, fontSize: 11, lineHeight: 14, color: colors.navy },
+  badgeText: { fontFamily: fonts.label, fontSize: 11, lineHeight: 14, color: colors.onApricot },
 });

@@ -151,8 +151,8 @@ export function BillForm({ value, onChange }: { value: BillDraft; onChange: (b: 
                   accessibilityState={{ checked: on }}
                   onPress={() => set({ plan: p })}
                   style={[styles.plan, on && styles.planOn]}>
-                  <T style={{ flex: 1, color: on ? colors.white : colors.text }}>{p.name}</T>
-                  <T style={{ fontFamily: fonts.label, color: on ? colors.white : colors.text }}>{naira(p.amount)}</T>
+                  <T style={{ flex: 1, color: on ? colors.onPrimary : colors.text }}>{p.name}</T>
+                  <T style={{ fontFamily: fonts.label, color: on ? colors.onPrimary : colors.text }}>{naira(p.amount)}</T>
                 </Pressable>
               );
             })}
